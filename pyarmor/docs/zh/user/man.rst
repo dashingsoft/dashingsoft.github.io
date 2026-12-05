@@ -2,31 +2,34 @@
  命令手册
 ==========
 
-.. contents:: 目录
+.. highlight:: console
+
+Pyarmor 9 的命令可以分为两类，`obf` 和 `pack` 直接操作脚本，接下来三个则用来管理工程
+
+.. contents::
    :depth: 2
    :local:
    :backlinks: top
 
-.. highlight:: console
+.. _pyarmor obf:
 
 pyarmor obf
 ===========
 
 .. program:: pyarmor obf
 
-使用默认选项生成加密脚本，该命令不需要创建工程，直接在命令行列出需要加密的脚本
+使用默认选项生成加密脚本，在命令行列出需要加密的脚本
 
 .. describe:: 语法
 
-   [#]_ pyarmor obf -h
+pyarmor obf -h
+    显示命令帮助
 
-   [#]_ pyarmor obf [-x] [--rft] [-O PATH] SCRIPT ...
+pyarmor obf [-x] [--rft] [-O PATH] SCRIPT ...
+    使用默认选项生成加密脚本
 
-   [#]_ pyarmor obf -j [-x] [--rft] [-O PATH] SCRIPT ...
-
-.. [#] 显示命令帮助
-.. [#] 使用默认选项生成加密脚本
-.. [#] 借用工程选项加密命令行列出的脚本
+pyarmor obf -j [-x] [--rft] [-O PATH] SCRIPT ...
+    借用工程选项加密命令行列出的脚本
 
 .. describe:: 选项
 
@@ -65,50 +68,51 @@ pyarmor obf
 
    没有指定该选项，那么加密脚本使用的是默认选项
 
-   对于复杂脚本，默认选项不工作，就需要使用该选项，并使用 :command:`pyarmor env` 设置相应的选项
+   对于复杂脚本，默认选项不工作，就需要使用该选项
 
-参数 SCRIPT 可以是文件，也可以是路径，可以直接加密整个路径下的文件，但是不会递归子目录，例如::
+   该选项需要使用 :ref:`pyarmor env` 设置相应的选项，请参考下面的示例
 
-    pyarmor obf src/
-
-也可以指定多个文件，例如::
+参数 SCRIPT 可以指定多个文件，例如::
 
     pyarmor obf lib/fibo.py src/util.py
+
+如果是路径，可以直接加密整个路径下的文件，但是不会递归子目录，例如::
+
+    pyarmor obf src/
 
 如果需要递归子目录，需要设置加密环境，并使用选项 :option:`-j` ，例如::
 
     pyarmor env set rescursive 1
     pyarmor obj -j src/
 
+.. _pyarmor pack:
+
 pyarmor pack
 ============
 
 .. program:: pyarmor pack
 
-使用默认选项加密并打包脚本，相当于组合了 :command:`pyarmor obf` 和打包功能
+使用默认选项加密并打包脚本，相当于组合了 :ref:`pyarmor obf` 和打包功能
 
 .. describe:: 语法
 
-   [#]_ pyarmor pack -h
+pyarmor pack -h
+    显示命令帮助
 
-   [#]_ pyarmor pack [-D] [-j] [-x] [--rft] [-O PATH] SCRIPT ...
+pyarmor pack [-D] [-j] [-x] [--rft] [-O PATH] SCRIPT ...
+    打包加密脚本成为可执行文件，所有相关文件存放在一个目录
 
-   [#]_ pyarmor pack -F [-j] [-x] [--rft] [-O PATH] SCRIPT ...
+pyarmor pack -F [-j] [-x] [--rft] [-O PATH] SCRIPT ...
+    打包加密脚本以及所有相关文件成为一个可执行文件
 
-   [#]_ pyarmor pack -E [-j] [-x] [--rft] [-O PATH] SCRIPT ...
-
-.. [#] 显示命令帮助
-.. [#] 打包加密脚本成为可执行文件，所有相关文件存放在一个目录
-.. [#] 打包加密脚本以及所有相关文件成为一个可执行文件
-.. [#] 转换加密脚本成为扩展模块
+pyarmor pack -E [-j] [-x] [--rft] [-O PATH] SCRIPT ...
+    转换加密脚本成为扩展模块
 
 .. describe:: 选项
 
 .. option:: -D, --onedir
 
-   默认打包选项， 打包加密脚本相关的所有文件到包括可执行文件的一个目录
-
-   例如::
+   默认打包选项， 打包加密脚本相关的所有文件到包括可执行文件的一个目录::
 
        pyarmor pack foo.py
 
@@ -130,15 +134,15 @@ pyarmor pack
 
    不支持转换 :term:`RFT` 脚本为扩展模块
 
-其他选项和 :command:`pyarmor obf` 完全相同
+其他选项和 :ref:`pyarmor obf` 完全相同
 
 .. describe:: 说明
 
-这里的打包功能 :option:`-F` 和 :option:`-D` ，其内部实现是组合 :command:`obf` 和 `PyInstaller`_ 的功能
+这里的打包功能 :option:`-F` 和 :option:`-D` ，其内部实现是组合 :ref:`pyarmor obf` 和 `PyInstaller`_ 的功能
 
 如果需要额外的打包选项，通过设置选项 ``pack:pyi_options`` ，例如::
 
-    pyarmor env push pack:pyi_options --name foo --icon app.icon --hidden-import pytk
+    pyarmor env push pack:pyi_options --name foo --icon app.icon
 
 然后打包的时候指定使用工程选项::
 
@@ -149,6 +153,8 @@ pyarmor pack
     pyarmor env reset pack:pyi_options
     pyarmor env push pack:pyi_options --name joker
 
+.. _pyarmor init:
+
 pyarmor init
 ============
 
@@ -158,20 +164,20 @@ pyarmor init
 
 .. describe:: 语法
 
-   [#]_ pyarmor init -h
+pyarmor init -h
+    显示命令帮助
 
-   [#]_ pyarmor init [-C] [-s PATH] [-x PATTERN] [-r]
+pyarmor init [-s PATH] [-x PATTERN] [-r]
+    创建工程，指定工程源文件路径，并把该路径下的模块和包增加到工程
 
-   [#]_ pyarmor init [-e FILE] [-m FILE] [-p PATH]
+pyarmor init [-e FILE] [-m FILE] [-p PATH]
+    增加指定的脚本，模块和包到工程
 
-   [#]_ pyarmor init
+pyarmor init -C [-s PATH] ...
+    清除工程原来的设置，然后设置工程的新属性值
 
-   .. rubric:: 说明
-
-   .. [#] 显示命令帮助
-   .. [#] 创建工程，指定工程源路径，并把该路径下的模块和包增加到工程
-   .. [#] 增加指定的脚本，模块和包到工程
-   .. [#] 显示当前目录的工程信息
+pyarmor init
+    显示当前目录的工程信息
 
 .. describe:: 选项
 
@@ -265,7 +271,7 @@ pyarmor init
 
    使用 :option:`-C` ，会删除原来所有的工程设置，否则仅仅修改工程设置
 
-   创建工程之后，也可以使用命令 :command:`pyarmor env` 修改工程配置
+   创建工程之后，也可以使用命令 :ref:`pyarmor env` 修改工程配置
 
 .. describe:: 示例
 
@@ -311,6 +317,8 @@ pyarmor init
 
     $ pyarmor init -e main.py -m lib/*.py -p lib/mypkg
 
+.. _pyarmor env:
+
 pyarmor env
 ===========
 
@@ -332,29 +340,26 @@ Pyarmor 的配置有三个域:
 
 .. describe:: 语法
 
-   [#]_ pyarmor env -h
+pyarmor env -h
+    显示命令帮助
 
-   [#]_ pyarmor env [-l | -g | -p] info [NAME]
+pyarmor env [-l | -g | -p] info [NAME]
+    显示可用选项和节，以及选项的使用用法
 
-   [#]_ pyarmor env [-l | -g | -p] get OPTION
+pyarmor env [-l | -g | -p] get OPTION
+    显示选项的值
 
-   [#]_ pyarmor env [-l | -g | -p] set OPTION VALUE
+pyarmor env [-l | -g | -p] set OPTION VALUE
+    设置选项的值
 
-   [#]_ pyarmor env [-l | -g | -p] reset OPTION
+pyarmor env [-l | -g | -p] reset OPTION
+    清除选项设置，恢复到默认值
 
-   [#]_ pyarmor env [-l | -g | -p] [pop | push] OPTION VALUE ...
+pyarmor env [-l | -g | -p] [pop | push] OPTION VALUE ...
+    增加或者删除列表选项中的一个或者多个值
 
-   [#]_ pyarmor env [-l | -g | -p]
-
-   .. rubric:: 说明
-
-   .. [#] 显示命令帮助
-   .. [#] 显示可用选项和节，以及选项的使用用法
-   .. [#] 显示选项的值
-   .. [#] 设置选项的值
-   .. [#] 清除选项设置，恢复到默认值
-   .. [#] 增加或者删除列表选项中的一个或者多个值
-   .. [#] 进入交互命令模式
+pyarmor env [-l | -g | -p]
+    进入交互命令模式
 
 .. describe:: 选项
 
@@ -460,89 +465,9 @@ Pyarmor 的配置有三个域:
      cd exit get help info ls pop push reset set use
      (project)
 
-   使用 :kbd:`Tab` 可以补齐命令，选项，值，文件等，有的平台和 Python 版本可能不支持
+   交互模式支持命令，选项名称，枚举选项值，文件名称的自动补全，具体内容请参考下面的 :ref:`Pyarmor Shell`
 
-   .. flat-table:: 表-2. 交互命令表
-      :widths: 20 40 40
-      :header-rows: 1
-
-      * - 命令
-        - 功能
-        - 示例
-      * - ?
-        - 显示命令帮助
-        - 显示命令 `ls` 的用法::
-
-            (project) ? ls
-      * - use
-        - 切换不同的域
-        - 切换到全局域，然后切换回到工程域::
-
-            (project) use global
-            (global) use project
-            (project)
-      * - ls
-        - 列出当前可用的选项和节
-        - 查看工程域中的选项和节::
-
-            (project) ls
-            Sections:
-            rft
-
-            Options:
-            src  scripts  modules  packages  excludes  recursive
-      * - cd
-        - 切换到不同的组
-        - 进入到组 rft，然后在返回上一级::
-
-            (project) cd rft
-            (project)[rft] cd ..
-            (project)
-      * - get
-        - 显示选项的值
-        - 显示工程选项 scripts 的值和所有已经设置的工程选项值::
-
-            (project) get scripts
-            scripts              = hanoi.py
-
-            (project) get
-            src                  = /Users/zhaojunde/eksuite/src
-            scripts              = hanoi.py
-      * - set
-        - 设置选项的值
-        - 设置工程选项 src 的值::
-
-            (project) set src /Users/zhaojunde/eksuite/src
-      * - reset
-        - 恢复选项的默认值
-        - 清除工程选项 src 的值::
-
-            (project) reset src
-      * - push
-        - 增加一个值或者多个值到列表类型的选项
-        - 增加脚本 :file:`foo.py` 和 :file:`fibo.py` 到工程脚本中::
-
-            (project) push scripts foo.py fibo.py
-            (project) push scripts "foo.py" "fibo.py"
-      * - pop
-        - 从列表类型的选项中删除一个值或者多个值
-        - 从工程脚本中删除 :file:`fibo.py`::
-
-            (project) pop scripts fibo.py
-      * - info
-        - 显示节中的选项，或者选项的用法
-        - 显示工程域的所有选项和节::
-
-            (project) info
-
-          显示节 `rft` 的所有选项::
-
-            (project) info rft
-
-          显示选项 `argument_mode` 的使用方法::
-
-            (project) cd rft
-            (project)[rft] info argument_mode
+.. _pyarmor build:
 
 pyarmor build
 =============
@@ -551,34 +476,39 @@ pyarmor build
 
 加密工程中的所有脚本，生成相应类型的加密脚本
 
-Pyarmor 目前还无法使用 Freethreading Python 运行，但是新的加密类型 :term:`MINI` ， :term:`VMC` ， :term:`ECC` 均支持 Freethreading Python
-
-:term:`MINI` 和 :term:`VMC` 在 Freethreading Python 和普通 Python 中是一样的，生成的方式一样，但是运行时候会安装不同的包 :term:`pyarmor.mini` 。在 Freethreading Python 中安装的是 Free-Threaded 的 :term:`pyarmor.mini` ，反之，装的是普通的 :term:`pyarmor.mini`
-
-但是 :term:`ECC` 需要分别为两种环境构建脚本，其中 :option:`--ecc-nogil` 和 :option:`--ecc-rft-nogil` 就是专门用来构建 Free-Threaded 的 :term:`ECC`
-
 .. describe:: 语法
 
-   [#]_ pyarmor build -h
+pyarmor build -h
+    显示命令帮助
 
-   [#]_ pyarmor build [--mini | --rft | --mini-rft | --vmc | --vmc-rft | --ecc | --ecc-rft | --ecc-nogil | --ecc-rft-nogil]
+pyarmor build [--mini | --rft | --vmc | --ecc]
+    加密工程中所有脚本为指定的加密类型
 
-   [#]_ pyarmor build --autofix {0,1,2,3}
+pyarmor build [--mini-rft | --vmc-rft | --ecc-rft]
+    增加了重构功能的组合加密
 
-   [#]_ pyarmor build --randname {0,1}
+pyarmor build [--ecc-nogil | --ecc-rft-nogil]
+    生成支持 Free-Threading Python 的 :term:`ECC` 脚本
 
-   [#]_ pyarmor build --list
+pyarmor build --autofix {0,1,2,3}
+    启用或者禁用自动重构模式
 
-   [#]_ pyarmor build --pack {onefile, F, onedir, D, ext, E} [--mini | --rft | ...]
+pyarmor build --randname {0,1}
+    启用随机名称重命名脚本
 
-   .. rubric:: 说明
+pyarmor build --list
+    列出工程中所有的脚本
 
-   .. [#] 显示命令帮助
-   .. [#] 加密工程中所有脚本
-   .. [#] 启用或者禁用自动重构模式
-   .. [#] 启用随机名称重命名脚本
-   .. [#] 列出工程中所有的脚本
-   .. [#] 加密工程脚本，然后打包成为可执行文件或者扩展模块
+pyarmor build --pack {onefile, onedir, ext} [--mini | --rft | ...]
+    加密工程脚本，然后打包成为可执行文件或者扩展模块
+
+.. describe:: 说明
+
+Pyarmor 目前还无法使用 Freethreading Python 运行，但是生成的加密脚本 :term:`MINI` ， :term:`VMC` ， 却可以直接被 Freethreading Python 执行
+
+:term:`ECC` 则需要分别为两种环境构建脚本，其中 :option:`--ecc-nogil` 和 :option:`--ecc-rft-nogil` 就是专门用来构建 Free-Threaded 的 :term:`ECC`
+
+.. describe:: 选项
 
 .. option:: --mini
 
@@ -706,7 +636,128 @@ Pyarmor 目前还无法使用 Freethreading Python 运行，但是新的加密�
 
         pyarmor build --pack onefile --ecc
 
-   请参考命令 :command:`pack`
+   请参考命令 :ref:`pyarmor pack`
+
+.. _Pyarmor Shell:
+
+Pyarmor Shell
+=============
+
+Pyarmor Shell 是交互输入命令的模式
+
+支持命令，选项名称，枚举选项值，文件名称的自动补全
+
+Linux 一般使用 :kbd:`Tab` 进行补齐，具体设置和系统相关，有的平台和 Python 版本可能不支持
+
+使用选项 ``-i`` 可以进入交互模式。例如::
+
+  $ pyarmor -i
+  (global)
+
+输入 :kbd:`?` 然后在键入 :kbd:`Enter` ，显示所有可用的交互命令::
+
+  (global) ?
+  cd exit get help info ls pop push reset set use
+  (global)
+
+默认进入的全局域，如果需要修改工程设置，首先切换到工程域
+
+依次输入 :kbd:`use` :kbd:`Space` :kbd:`Tab`, 可以显示所有域名，继续输入 :kbd:`p` :kbd:`Tab` 即可补全输入为 ``project``
+
+例如::
+
+  (global) use TAB
+  (global) use project
+
+  (project) info
+
+使用 :ref:`pyarmor env` 不带参数，可以直接进入工程域::
+
+  $ pyarmor env
+
+  (project)
+
+.. flat-table:: 表-2. 交互命令表
+   :widths: 20 40 40
+   :header-rows: 1
+
+   * - 命令
+     - 功能
+     - 示例
+   * - ?
+     - 显示命令帮助
+     - 显示命令 `ls` 的用法::
+
+         (project) ? ls
+   * - use
+     - 切换不同的域
+     - 切换到全局域，然后切换回到工程域::
+
+         (project) use global
+         (global) use project
+         (project)
+   * - ls
+     - 列出当前可用的选项和节
+     - 查看工程域中的选项和节::
+
+         (project) ls
+         Sections:
+         rft
+
+         Options:
+         src  scripts  modules  packages  excludes  recursive
+   * - cd
+     - 切换到不同的组
+     - 进入到组 rft，然后在返回上一级::
+
+         (project) cd rft
+         (project)[rft] cd ..
+         (project)
+   * - get
+     - 显示选项的值
+     - 显示工程选项 scripts 的值和所有已经设置的工程选项值::
+
+         (project) get scripts
+         scripts              = hanoi.py
+
+         (project) get
+         src                  = /Users/zhaojunde/eksuite/src
+         scripts              = hanoi.py
+   * - set
+     - 设置选项的值
+     - 设置工程选项 src 的值::
+
+         (project) set src /Users/zhaojunde/eksuite/src
+   * - reset
+     - 恢复选项的默认值
+     - 清除工程选项 src 的值::
+
+         (project) reset src
+   * - push
+     - 增加一个值或者多个值到列表类型的选项
+     - 增加脚本 :file:`foo.py` 和 :file:`fibo.py` 到工程脚本中::
+
+         (project) push scripts foo.py fibo.py
+         (project) push scripts "foo.py" "fibo.py"
+   * - pop
+     - 从列表类型的选项中删除一个值或者多个值
+     - 从工程脚本中删除 :file:`fibo.py`::
+
+         (project) pop scripts fibo.py
+   * - info
+     - 显示节中的选项，或者选项的用法
+     - 显示工程域的所有选项和节::
+
+         (project) info
+
+       显示节 `rft` 的所有选项::
+
+         (project) info rft
+
+       显示选项 `argument_mode` 的使用方法::
+
+         (project) cd rft
+         (project)[rft] info argument_mode
 
 
 .. _PyInstaller: https://pyinstaller.org/en/stable/usage.html

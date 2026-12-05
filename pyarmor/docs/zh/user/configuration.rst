@@ -9,9 +9,9 @@
 
 .. highlight:: console
 
-布尔类型的值为 0, 1
+布尔类型的值为 ``0``, ``1``
 
-配置选项存放在文件 `.pyarmor/config` 中
+配置选项存放在文件 :file:`.pyarmor/config` 中
 
 工程域
 ======
@@ -231,10 +231,6 @@ rft
 
           modname::func
           modname::cls.method
-   * - rename_module_mode
-     - 布尔
-     - 0
-     - 是否重命名函数名称
    * - rename_module_mode
      - 布尔
      - 0

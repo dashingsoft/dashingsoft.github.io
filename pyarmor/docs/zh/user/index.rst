@@ -1,12 +1,13 @@
-============
- User Guide
-============
+=============
+ User Manual
+=============
 
 .. toctree::
    :maxdepth: 3
 
    features
-   concepts
    tutorials
+   guide
    man
    configuration
+   appendix
