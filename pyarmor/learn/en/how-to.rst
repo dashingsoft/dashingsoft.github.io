@@ -4,6 +4,11 @@
 
 .. highlight:: console
 
+.. contents:: Content
+   :depth: 2
+   :local:
+   :backlinks: top
+
 .. _how-to-license:
 
 License Issues

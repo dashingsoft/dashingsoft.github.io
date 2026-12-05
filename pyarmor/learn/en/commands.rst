@@ -1,6 +1,6 @@
-===========
- Functions
-===========
+=============
+ Subcommands
+=============
 
 .. highlight:: console
 

@@ -4,6 +4,11 @@
 
 .. highlight:: console
 
+.. contents:: Content
+   :depth: 2
+   :local:
+   :backlinks: top
+
 Project is used to manage scripts and options
 
 .. graphviz::
@@ -40,8 +45,6 @@ Project Attributes
 ==================
 
 .. graphviz::
-   :caption: Project Attributes
-   :align: center
    :name: g-project-options
 
    digraph G {
@@ -49,7 +52,7 @@ Project Attributes
       rankdir=LR
 
       project [shape=record
-               label="src|scripts|modules|packages|search_mode|recursive"
+               label="src|scripts|modules|packages|search_mode|recursive|mix_str|plugins"
                href="../../docs/en/user/configutation.html"]
       rft [label="RFT Options", href="project.html#rft-options"]
 
@@ -63,7 +66,6 @@ RFT Options
 -----------
 
 .. graphviz::
-   :align: center
    :name: g-project-rft-options
 
    digraph G {
@@ -71,6 +73,6 @@ RFT Options
       rankdir=LR
 
       rft [shape=record
-           label="remove_assert|remove_docstr|builtin_mode|argument_mode|export_mode|exclude_names|exclude_funcs|attr_rules|call_rules|extra_builtins|external_types|external_attrs"
-           href="../../docs/en/user/configutation.html#rft-section"]
+           label="remove_assert|remove_docstr|builtin_mode|argument_mode|export_mode|exclude_names|exclude_funcs|rename_module_mode|untouched_module_names|attr_rules|call_rules|extra_builtins|external_types|external_attrs"
+           href="../../docs/zh/user/configutation.html#rft-section"]
    }

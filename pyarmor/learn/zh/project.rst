@@ -6,14 +6,13 @@
 
 工程是用来管理脚本和重构选项的对象
 
-.. contents::
+.. contents:: 组成部分
    :depth: 2
    :local:
    :backlinks: top
 
 .. graphviz::
    :caption: 工程生命周期图
-   :align: center
    :name: graph-project-lifecycle
 
    digraph G {
@@ -45,8 +44,6 @@
 ========
 
 .. graphviz::
-   :caption: 工程属性
-   :align: center
    :name: g-project-options
 
    digraph G {
@@ -68,7 +65,6 @@
 ========
 
 .. graphviz::
-   :align: center
    :name: g-project-rft-options
 
    digraph G {

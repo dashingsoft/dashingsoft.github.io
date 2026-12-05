@@ -11,25 +11,19 @@
           labelloc="t"
           rankdir="LR"
 
-          node [shape=box, style=rounded]
+          node [shape=box, style="rounded,filled"]
 
-          c1 [label="命令行工具"
-              href="concepts.html#pyarmor-cli"
-              target="_top"]
-          c3 [label="工程"
-              href="concepts.html#project"
-              target="_top"]
-          c4 [label="Python 脚本", shape=plaintext]
-          c5 [label="加密脚本"
-              href="concepts.html#obf-scripts"
-              target="_top"]
+          c1 [label="命令行工具"]
+          c3 [label="工程" fillcolor=tan]
+          c4 [label="Python 脚本" fillcolor=ivory]
+          c5 [label="Pyarmor 加密脚本" fillcolor=wheat]
 
-          c4 -> c3 [label="组成"]
-          c3 -> c1 [label="选项"]
-          c1 -> c5 [label="生成"]
+          c4 -> c3
+          c3 -> c1
+          c1 -> c5
    }
 
-.. contents::
+.. contents:: 组成
    :depth: 2
    :local:
    :backlinks: top
@@ -38,6 +32,8 @@
 
 命令行工具
 ==========
+
+Pyarmor 是通过命令行方式提供功能的工具
 
 .. graphviz::
    :name: graph-pyarmor-cli-lifecycle
@@ -65,11 +61,11 @@
    :class: t-graphviz
 
    digraph G {
-      node [shape=box, style=rounded, target="_top"]
+      node [shape=box, style="filled,rounded", target="_top"]
       rankdir="LR"
 
-      obf [label="pyarmor obf"]
-      pack [label="pyarmor pack"]
+      obf [label="pyarmor obf" fillcolor=wheat]
+      pack [label="pyarmor pack" fillcolor=wheat]
 
       init [label="pyarmor init", href="commands.html#cmd-init"]
       env [label="pyarmor env", href="commands.html#cmd-env"]
@@ -87,18 +83,18 @@
    :name: g-pyarmor-cli-functions
 
    digraph G {
-      node [shape=box, style=rounded, target="_top"]
+      node [shape=box, style="rounded,filled" target="_top"]
 
       init [label="pyarmor init", href="commands.html#cmd-init"]
       env [label="pyarmor env", href="commands.html#cmd-env"]
       build [label="pyarmor build", href="commands.html#cmd-build"]
 
-      project [label="工程", href="concepts.html#project"]
-      miniscript [label="MINI 加密脚本", href="concepts.html#mini-script"]
-      vmcscript [label="VMC 加密脚本", href="concepts.html#rft-script"]
-      eccscript [label="ECC 加密脚本", href="concepts.html#rft-script"]
-      rftscript [label="RFT 加密脚本", href="concepts.html#rft-script"]
-      license [label="许可证", shape=octagon, fillcolor=wheat]
+      project [label="工程", shape=cylinder, fillcolor=tan]
+      miniscript [label="MINI" fillcolor=wheat]
+      vmcscript [label="VMC" fillcolor=wheat]
+      eccscript [label="ECC" fillcolor=wheat]
+      rftscript [label="RFT" fillcolor=wheat]
+      license [label="许可证", shape=octagon, fillcolor=ivory]
       joint [shape=point]
 
       init -> project [label="创建"]
@@ -119,11 +115,13 @@
 工程
 ====
 
+工程是脚本和选项的集合
+
 .. graphviz::
    :name: g-project-components
 
    digraph G {
-      node [shape=box, style=rounded, target="_top"]
+      node [shape=box, style="rounded,filled" target="_top"]
       rankdir="LR"
 
       subgraph C {
@@ -134,7 +132,7 @@
           modules [label="模块", href="project.html"]
           package [label="包", href="project.html"]
 
-          rftoptions [label="选项", shape=oval]
+          rftoptions [label="选项", shape=octagon, fillcolor=ivory]
       }
 
       edge [style=invis]
@@ -146,24 +144,25 @@
 加密脚本类型
 ============
 
+不同加密脚本适应不同的需求
+
 .. graphviz::
    :name: g-script-types
 
    digraph G {
-      node [shape=box, style=rounded, target="_top"]
+      node [shape=box, style="rounded,filled"]
       rankdir="LR"
 
       subgraph C {
           cluster=true
           style="setlinewidth(0)"
 
-          std [label="STD"]
-          mini [label="MINI"]
-          vmc [label="VMC"]
-          ecc [label="ECC"]
-          rft [label="RFT"]
+          mini [label="MINI" fillcolor=wheat]
+          vmc [label="VMC" fillcolor=wheat]
+          ecc [label="ECC" fillcolor=tan]
+          rft [label="RFT" fillcolor=tan]
       }
 
       edge [style=invis]
-      std -> mini -> vmc -> ecc -> rft
+      mini -> vmc -> ecc -> rft
    }
