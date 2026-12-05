@@ -1,59 +1,89 @@
-============
- 概念和定义
-============
+======
+ 概念
+======
 
 .. highlight:: console
 
-.. _pyarmor-cli:
-
-Pyarmor 命令行工具
-==================
-
-Pyarmor 命令行工具是提供了命令行操作方式的一个应用程序
-
 .. graphviz::
-   :caption: 生命周期图
-   :align: center
-   :name: graph-pyarmor-cli-lifecycle
+   :name: master-graph
 
    digraph G {
+          labelloc="t"
+          rankdir="LR"
+
+          node [shape=box, style=rounded]
+
+          c1 [label="命令行工具"
+              href="concepts.html#pyarmor-cli"
+              target="_top"]
+          c3 [label="工程"
+              href="concepts.html#project"
+              target="_top"]
+          c4 [label="Python 脚本", shape=plaintext]
+          c5 [label="加密脚本"
+              href="concepts.html#obf-scripts"
+              target="_top"]
+
+          c4 -> c3 [label="组成"]
+          c3 -> c1 [label="选项"]
+          c1 -> c5 [label="生成"]
+   }
+
+.. contents::
+   :depth: 2
+   :local:
+   :backlinks: top
+
+.. _pyarmor-cli:
+
+命令行工具
+==========
+
+.. graphviz::
+   :name: graph-pyarmor-cli-lifecycle
+   :class: t-graphviz
+
+   digraph G {
+      rankdir="LR"
       node [shape=box, style=rounded, target="_top"]
 
-      package [label="Python 包 pyarmor.cli\n发布在 PyPI"
+      package [label="PyPI"
                href="https://pypi.org/project/pyarmor.cli/"]
-      install [label="在构建设备上面安装 pyarmor 命令\npip install pyarmor.cli"]
-      pyarmor [label="执行命令 pyarmor\n实现 Pyarmor 的功能"]
+      install [label="pip install pyarmor.cli"]
+      pyarmor [label="pyarmor -h"]
 
       package -> install -> pyarmor
    }
 
-组成
-----
+.. _subcommands:
+
+子命令
+------
 
 .. graphviz::
-   :align: center
    :name: g-pyarmor-cli-components
+   :class: t-graphviz
 
    digraph G {
       node [shape=box, style=rounded, target="_top"]
+      rankdir="LR"
 
-      subgraph C {
-          cluster=true
-          label="子命令"
-          style="setlinewidth(0)"
+      obf [label="pyarmor obf"]
+      pack [label="pyarmor pack"]
 
-          init [label="pyarmor init", href="commands.html#cmd-init"]
-          env [label="pyarmor env", href="commands.html#cmd-env"]
-          build [label="pyarmor build", href="commands.html#cmd-build"]
-      }
+      init [label="pyarmor init", href="commands.html#cmd-init"]
+      env [label="pyarmor env", href="commands.html#cmd-env"]
+      build [label="pyarmor build", href="commands.html#cmd-build"]
+
+      edge [style=invis]
+      obf -> pack
+      init -> env -> build
    }
 
-功能结构图
+子命令关系
 ----------
 
 .. graphviz::
-   :caption: 功能结构图
-   :align: center
    :name: g-pyarmor-cli-functions
 
    digraph G {
@@ -64,31 +94,32 @@ Pyarmor 命令行工具是提供了命令行操作方式的一个应用程序
       build [label="pyarmor build", href="commands.html#cmd-build"]
 
       project [label="工程", href="concepts.html#project"]
-      miniscript [label="迷你型加密脚本", href="concepts.html#mini-script"]
-      rftscript [label="重构型加密脚本", href="concepts.html#rft-script"]
-      license [shape=component, label="Pyarmor 许可证", href="https://pyarmor.readthedocs.io/zh/latest/licenses.html"]
+      miniscript [label="MINI 加密脚本", href="concepts.html#mini-script"]
+      vmcscript [label="VMC 加密脚本", href="concepts.html#rft-script"]
+      eccscript [label="ECC 加密脚本", href="concepts.html#rft-script"]
+      rftscript [label="RFT 加密脚本", href="concepts.html#rft-script"]
+      license [label="许可证", shape=octagon, fillcolor=wheat]
       joint [shape=point]
 
       init -> project [label="创建"]
       env -> project [label="配置"]
 
-      project -> build [label="工程中的脚本和选项"]
+      project -> build [label="选项"]
       build -> miniscript [label="生成"]
+      build -> vmcscript
       joint -> rftscript [label="生成"]
+      joint -> eccscript
 
       build -> joint [arrowhead=none, tailport=se]
-      license -> joint [label="解锁重构功能", arrowhead=none]
+      license -> joint [label="解锁", arrowhead=none]
    }
 
 .. _project:
 
-Pyarmor 工程
-============
-
-工程是脚本和选项的集合
+工程
+====
 
 .. graphviz::
-   :align: center
    :name: g-project-components
 
    digraph G {
@@ -97,13 +128,13 @@ Pyarmor 工程
 
       subgraph C {
           cluster=true
-          label="工程"
+          style="setlinewidth(0)"
 
           scripts [label="脚本", href="project.html"]
           modules [label="模块", href="project.html"]
           package [label="包", href="project.html"]
 
-          rftoptions [label="重构选项", shape=oval, href="project.html#rft-options"]
+          rftoptions [label="选项", shape=oval]
       }
 
       edge [style=invis]
@@ -112,11 +143,10 @@ Pyarmor 工程
 
 .. _obf-scripts:
 
-加密脚本
-========
+加密脚本类型
+============
 
 .. graphviz::
-   :align: center
    :name: g-script-types
 
    digraph G {
@@ -125,111 +155,15 @@ Pyarmor 工程
 
       subgraph C {
           cluster=true
-          label="加密脚本类型"
           style="setlinewidth(0)"
 
-          std [label="标准型", href="https://pyarmor.readthedocs.io/zh/latest/tutorial/getting-started.html"]
-          rft [label="重构型", href="concepts.html#rft-script"]
-          mini [label="迷你型", href="concepts.html#mini-script"]
+          std [label="STD"]
+          mini [label="MINI"]
+          vmc [label="VMC"]
+          ecc [label="ECC"]
+          rft [label="RFT"]
       }
 
       edge [style=invis]
-      std -> rft -> mini
+      std -> mini -> vmc -> ecc -> rft
    }
-
-.. flat-table:: 表-1. 加密脚本类型比较表
-   :widths: 10 10 10 10 60
-   :header-rows: 1
-   :stub-columns: 1
-
-   * - 加密类型
-     - 安全性 [#]_
-     - 运行速度 [#]_
-     - 扩展模块 [#]_
-     - 备注
-   * - 标准型
-     - 正常
-     - 正常
-     - 需要
-     - 能够设置加密脚本有效期和绑定加密脚本到固定设备，其他加密脚本类型都不具备此特性，适用于大多数的情况
-   * - 迷你型
-     - 较低
-     - 很高
-     - 需要
-     - 不可逆程度较低，但是执行速度较高，适用于 Web 服务等类型
-   * - 重构型
-     - 较高
-     - 最高
-     - 不需要
-     - 和普通 Python 脚本完全一样，主要是对 Python 语句进行了重构，所以不需要额外的扩展模块，适用范围更广，包括用于 WASM，也可以继续使用任意工具，例如 Nuitka，Cython 等进一步处理
-
-.. rubric:: Notes
-
-.. [#] 安全性主要是指加密脚本的不可逆程度
-.. [#] 运行速度是指加密脚本的运行速度和没有加密之前的脚本运行速度的比较
-.. [#] 运行加密脚本是否需要额外的扩展模块，除了重构型脚本之外，其他类型的都需要
-
-
-.. _mini-script:
-
-迷你型加密脚本
---------------
-
-迷你型加密脚本由一个普通 Python 脚本和一个扩展模块 pyarmor_mini.so 组成
-
-例如，一个 Python 脚本 `foo.py`
-
-.. code-block:: python
-
-   print('Hello')
-
-使用 Pyarmor 生成迷你型加密脚本之后，输出的 `dist/foo.py` 内容如下
-
-.. code-block:: python
-
-   from pyarmor_mini import __pyarmor__
-   __pyarmor__(__name__, b'xxxx')
-
-这就是一个普通的 Python 脚本，可以使用 Python 解释器直接执行
-
-运行迷你型加密脚本需要使用下面的命令安装扩展模块 `pyarmor_mini <https://pypi.org/project/pyarmor.mini/>`_::
-
-  $ pip install pyarmor.mini
-
-.. _rft-script:
-
-重构型加密脚本
---------------
-
-重构型加密脚本由一个普通的 Python 脚本，只是对其中的变量，函数和类，属性等进行了重命名
-
-例如，一个 Python 脚本 `foo.py`
-
-.. code-block:: python
-   :linenos:
-
-   def plusinc(m, n=1):
-           return m + n + 1
-   a = plusinc
-   b = a
-   n = b(1, n=2)
-
-   def hello():
-       return b(3, n=4)
-
-   print('result is', n + hello())
-
-使用 Pyarmor 生成重构型加密脚本之后，输出的 `dist/foo.py` 内容如下
-
-.. code-block:: python
-   :linenos:
-
-   def pyarmor__3(pyarmor__1, pyarmor__2=1):
-       return pyarmor__1 + pyarmor__2 + 1
-   pyarmor__4 = pyarmor__3
-   pyarmor__5 = pyarmor__4
-   pyarmor__2 = pyarmor__5(1, pyarmor__2=2)
-
-   def pyarmor__6():
-       return pyarmor__5(3, pyarmor__2=4)
-   print('result is', pyarmor__2 + pyarmor__6())

@@ -6,6 +6,11 @@
 
 工程是用来管理脚本和重构选项的对象
 
+.. contents::
+   :depth: 2
+   :local:
+   :backlinks: top
+
 .. graphviz::
    :caption: 工程生命周期图
    :align: center
@@ -49,7 +54,7 @@
       rankdir=LR
 
       project [shape=record
-               label="src|scripts|modules|packages|search_mode|recursive"
+               label="src|scripts|modules|packages|search_mode|recursive|mix_str|plugins"
                href="../../docs/zh/user/configutation.html"]
       rft [label="重构选项", href="project.html#rft-options"]
 
@@ -60,7 +65,7 @@
 .. _rft-options:
 
 重构选项
---------
+========
 
 .. graphviz::
    :align: center
@@ -71,6 +76,6 @@
       rankdir=LR
 
       rft [shape=record
-           label="remove_assert|remove_docstr|builtin_mode|argument_mode|export_mode|exclude_names|exclude_funcs|attr_rules|call_rules|extra_builtins|external_types|external_attrs"
+           label="remove_assert|remove_docstr|builtin_mode|argument_mode|export_mode|exclude_names|exclude_funcs|rename_module_mode|untouched_module_names|attr_rules|call_rules|extra_builtins|external_types|external_attrs"
            href="../../docs/zh/user/configutation.html#rft-section"]
    }

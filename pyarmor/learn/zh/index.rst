@@ -2,45 +2,13 @@
  学习 Pyarmor
 ==============
 
-:版本: 1.0
-:项目: https://github.com/dashingsoft/pyarmor
-
-这里重点介绍的是 Pyarmor 9.1 新增中的功能和特性，对于以前版本中已经具备的功能，请参阅 `Pyarmor 9.0 文档 <https://pyarmor.readthedocs.io/zh/latest>`_
-
-.. graphviz::
-   :caption: Pyarmor 组成和结构
-   :align: center
-   :name: master-graph
-
-   digraph G {
-
-          node [shape=box, style=rounded]
-
-          c1 [label="Pyarmor 命令行工具"
-              href="concepts.html#pyarmor-cli"
-              target="_top"]
-          c2 [label="Pyarmor 许可证"
-              href="https://pyarmor.readthedocs.io/zh/latest/licenses.html"
-              target="_top"]
-          c3 [label="Pyarmor 工程"
-              href="concepts.html#project"
-              target="_top"]
-          c4 [label="Python 脚本", shape=plaintext]
-          c5 [label="加密脚本"
-              href="concepts.html#obf-scripts"
-              target="_top"]
-
-          c4 -> c3 [arrowhead=tee, label="组成"]
-          rank=same {c3 -> c1}
-          c2 -> c1
-          c1 -> c5
-   }
+:版本: 2.0
+:适用: Pyarmor 9.3 以上版本
 
 目录
 ====
 
 .. toctree::
-   :caption: 学习 Pyarmor
    :name: master-toc
    :maxdepth: 2
 
@@ -49,3 +17,35 @@
    commands
    how-to
    ask
+
+课程一: 加密第一个脚本
+Lessen 1: Obfuscate your first script
+
+使用工程管理脚本
+Use project to manage scripts
+
+加密工程中的脚本
+Obfuscate scripts in project
+vmc/mini/mix-str/freethreading
+
+生成不可逆加密脚本
+Generate irreversible obfuscated scripts
+ecc/freethreading
+
+发布和打包加密脚本
+Distribute and pack obfuscated scripts
+
+重构工程脚本
+Refactor project scripts
+
+组合加密
+Combine obfuscations
+
+设置脚本有效期和运行设备
+Bind scripts to device or expired
+
+反调试和反破解
+Anti-debug and memory dump
+
+使用 Pyarmor 许可证
+Use Pyarmor license
