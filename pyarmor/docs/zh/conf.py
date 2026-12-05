@@ -18,11 +18,11 @@
 # -- Project information -----------------------------------------------------
 
 project = 'Pyarmor'
-copyright = '2025, 德新科技'
+copyright = '2025, 2026 德新科技'
 author = '赵俊德'
 
 # The full version, including alpha/beta/rc tags
-release = '9.2.2'
+release = '9.3.2'
 
 
 # -- General configuration ---------------------------------------------------

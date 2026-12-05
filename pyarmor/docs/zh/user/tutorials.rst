@@ -1,7 +1,5 @@
-.. include:: ../_header_note.txt
-
 ==========
- 使用教程
+ 快速开始
 ==========
 
 .. contents:: 目录

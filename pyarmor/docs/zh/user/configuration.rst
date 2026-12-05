@@ -1,5 +1,3 @@
-.. include:: ../_header_note.txt
-
 ==========
  配置选项
 ==========
@@ -20,15 +18,15 @@
 
 查看工程域的所有选项和节，以及选项的当前值::
 
-  $ pyarmor env -p info
+  $ pyarmor env info
 
 查看单个选项的值，例如::
 
-  $ pyarmor env -p get src
+  $ pyarmor env get src
 
 设置选项的值，例如::
 
-  $ pyarmor env -p set src "workspace/project/src"
+  $ pyarmor env set src "workspace/project/src"
 
 .. flat-table:: 表-3. 工程选项表
    :widths: 10 30 60
@@ -108,6 +106,52 @@
 
          class C(a.T):
              pass
+   * - mix_str
+     - 数值，正则表达式
+     - 过滤混淆字符串，仅应用于 :term:`VMC` 和 :term:`ECC` 脚本
+
+       * 0: 禁用混淆字符串功能，主要是为了性能考虑
+       * N: 仅混淆长度大于 2 并且小于 N 的字符串，长度大于 N 的字符串保持不变
+       * 字符串: 正则表达式，仅混淆匹配的字符串
+
+       默认值是混淆所有长度大于 2 的字符串
+
+       如果需要混淆长度在一定范围之内的字符串，可以使用正则表达式，例如::
+
+           pyarmor set env mix_str "^.{8,100}$"
+
+       只混淆包含 `password` 的字符串::
+
+           pyarmor set env mix_str "password"
+   * - plugins
+     - 列表
+     - 设置工程的加密插件
+
+.. _pack-section:
+
+pack
+----
+
+显示节 rft 中所有选项和选项的设置::
+
+  $ pyarmor env info pack
+
+查看单个选项的值，例如::
+
+  $ pyarmor env get pack:pyi_options
+
+清除选项的值，例如::
+
+  $ pyarmor env reset pack:pyi_options
+
+设置选项的值，例如::
+
+  $ pyarmor push reset pack:pyi_options --name foo --icon app.icon
+
+
+- pyi_options
+
+  类型为列表，用来设置额外的 PyInstaller 选项
 
 .. _rft-section:
 
@@ -116,15 +160,15 @@ rft
 
 显示节 rft 中所有选项和选项的设置::
 
-  $ pyarmor env -p info rft
+  $ pyarmor env info rft
 
 查看单个选项的值，例如::
 
-  $ pyarmor env -p get rft:argument_mode
+  $ pyarmor env get rft:argument_mode
 
 设置选项的值，例如::
 
-  $ pyarmor env -p set rft:argument_mode 1
+  $ pyarmor env set rft:argument_mode 1
 
 .. flat-table:: 表-4. 节 rft 选项表
    :widths: 20 10 10 60
@@ -187,6 +231,18 @@ rft
 
           modname::func
           modname::cls.method
+   * - rename_module_mode
+     - 布尔
+     - 0
+     - 是否重命名函数名称
+   * - rename_module_mode
+     - 布尔
+     - 0
+     - 是否重命名函数名称
+   * - untouched_module_names
+     - 列表
+     -
+     - 排除模块名称自身不能进行重命名的模块
    * - attr_rules
      - 模式列表
      -

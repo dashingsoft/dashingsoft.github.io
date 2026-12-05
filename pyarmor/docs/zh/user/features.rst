@@ -2,9 +2,7 @@
  简介
 ======
 
-Pyarmor 9 这三大部分组成
-
-.. contents::
+.. contents:: Pyarmor 9 组成部分
    :depth: 2
    :local:
    :backlinks: top
@@ -75,15 +73,18 @@ __ https://pyarmor.readthedocs.io/zh/latest/features.html
    工程
        工程是需要加密的脚本和加密选项的集合
 
+工程包含脚本，模块和包，以及加密脚本的各种选项
+
 Pyarmor 子命令
 ==============
 
-pyarmor obf:
+:command:`pyarmor obf`:
+:command:`pyarmor pack`:
     用于直接加密脚本的命令，适用于初级用户，只提供简单选项
 
-pyarmor init:
-pyarmor env:
-pyarmor build:
+:command:`pyarmor init`:
+:command:`pyarmor env`:
+:command:`pyarmor build`:
     使用工程管理和加密脚本的命令，支持 Pyarmor 提供的全部功能
 
 .. graphviz::

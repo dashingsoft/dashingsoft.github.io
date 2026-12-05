@@ -1,5 +1,3 @@
-.. include:: ../_header_note.txt
-
 ============
  概念和定义
 ============
@@ -10,9 +8,6 @@
    :backlinks: top
 
 .. highlight:: console
-
-术语表
-======
 
 .. glossary::
 
@@ -42,23 +37,6 @@
 
    pyarmor.mini
        Python 包，提供运行加密脚本需要的预编译扩展模块，由 Pyarmor 开发组发布在 PyPI 上面
-
-工程
-====
-
-.. graphviz::
-
-   graph Project {
-
-     node [shape=component]
-
-     C1 [label="Scripts"]
-     C2 [label="Modules"]
-     C3 [label="Packages"]
-
-     X1 [label="Options" shape=ellipse]
-
-   }
 
 迷你型加密脚本
 ==============
@@ -196,12 +174,11 @@ pyarmor 命令
 ==============
 
 .. graphviz::
-   :align: center
-   :caption: 子命令
-   :name: command-graph
 
-   graph pyarmor {
+   graph Subcommands {
      node [shape=rect]
+
+     C0 [label="pyarmor obf"]
 
      C1 [label="pyarmor init"]
      C2 [label="pyarmor env"]
@@ -209,11 +186,8 @@ pyarmor 命令
    }
 
 .. graphviz::
-   :align: center
-   :caption: 功能关系图
-   :name: command-relation-graph
 
-   digraph Structure {
+   digraph Relations {
 
      P1 [label="工程" shape=component]
 

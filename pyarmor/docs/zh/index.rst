@@ -3,8 +3,6 @@
    You can adapt this file completely to your liking, but it should at least
    contain the root `toctree` directive.
 
-.. include:: _header_note.txt
-
 目录
 ====
 
@@ -13,10 +11,11 @@
    :maxdepth: 2
 
    user/features
-   user/concepts
    user/tutorials
+   user/guide
    user/man
    user/configuration
+   user/appendix
 
 索引表
 ======
