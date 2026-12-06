@@ -17,8 +17,8 @@
 
 # -- Project information -----------------------------------------------------
 
-project = 'Pyarmor Learning System'
-copyright = '2026, Dashingsoft Corp.'
+project = 'Pyarmor 9 Learning System'
+copyright = '2026-2028, Dashingsoft Corp.'
 author = 'Jondy Zhao'
 
 # The full version, including alpha/beta/rc tags
