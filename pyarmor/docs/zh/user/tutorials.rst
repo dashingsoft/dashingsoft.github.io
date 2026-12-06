@@ -1,6 +1,96 @@
 ==========
- 快速开始
+ 使用教程
 ==========
+
+快速开始
+========
+
+安装 Pyarmor
+------------
+
+加密脚本
+--------
+
+pyarmor obf foo.py
+pyarmor obf src
+pyarmor obf main.py lib
+pyarmor obf src/*.py
+
+发布加密脚本
+------------
+pyarmor pack foo.py
+pyarmor pack -F foo.py
+
+生成速度更快的脚本
+------------------
+pyarmor obf -x obf
+
+组合加密
+--------
+pyarmor obf -x obf
+pyarmor gen dist/foo.py -O dist2
+
+设置脚本有效期和绑定到设备
+--------------------------
+借用 Pyarmor 8 的功能，使用组合加密方式
+
+加密包含子目录的包
+------------------
+pyarmor env set recursive 1
+pyarmor obf -j src
+
+使用工程管理脚本
+================
+
+创建工程
+修改工程配置
+命令行自动补齐（Pyarmor Shell）
+加密工程脚本
+自引导插件 (BootstrapPlugin)
+
+不可逆加密
+==========
+
+重构简单脚本
+------------
+pyarmor obf --rft foo.py
+
+使用工程重构复杂脚本
+--------------------
+pyarmor build --autofix 1,2,3
+
+使用随机名称重命名
+------------------
+pyarmor build --rand-pool
+
+重构脚本的常用选项
+------------------
+
+安全性更高的 ECC 脚本
+---------------------
+pyarmor obf -xxx foo.py
+pyarmor build --ecc
+
+转换加密脚本为扩展模块
+----------------------
+
+高级功能
+========
+
+Freethreading Python 支持
+-------------------------
+
+安全性优先的加密策略
+--------------------
+
+性能优先的加密策略
+------------------
+
+定制和扩展
+==========
+
+修改 mix_str 设置
+加密插件示例
 
 .. contents:: 目录
    :depth: 2
