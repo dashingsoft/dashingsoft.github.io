@@ -17,8 +17,8 @@
 
 # -- Project information -----------------------------------------------------
 
-project = 'Pyarmor'
-copyright = '2025, Dashingsoft Corp.'
+project = 'Pyarmor 9 Doc'
+copyright = '2025-2028 Dashingsoft Corp.'
 author = 'Jondy Zhao'
 
 # The full version, including alpha/beta/rc tags
