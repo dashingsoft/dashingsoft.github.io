@@ -66,24 +66,29 @@ pyarmor obf -j [-x] [--rft] [-O PATH] SCRIPT ...
 
 .. option:: -j
 
+   使用该选项使用当前加密环境的选项设置来加密脚本
+
    没有指定该选项，那么加密脚本使用的是默认选项
 
    对于复杂脚本，默认选项不工作，就需要使用该选项
 
-   该选项需要使用 :ref:`pyarmor env` 设置相应的选项，请参考下面的示例
+   请参考下面如何排除包中特定目录的例子
 
 参数 SCRIPT 可以指定多个文件，例如::
 
     pyarmor obf lib/fibo.py src/util.py
 
-如果是路径，可以直接加密整个路径下的文件，但是不会递归子目录，例如::
+如果是路径，会作为包递归加密整个路径下的 Python 脚本，例如::
 
     pyarmor obf src/
 
-如果需要递归子目录，需要设置加密环境，并使用选项 :option:`-j` ，例如::
+如果需要排除包中的子目录，需要首先使用 :ref:`pyarmor env` 设置工程选项 :ref:`excludes <project-section>` ，然后在执行加密命令的时候使用选项 :option:`-j`
 
-    pyarmor env set rescursive 1
+例如，下面的命令不会加密 :file:`src` 下面的任何 :file:`mytest` 子目录::
+
+    pyarmor env set excludes "mytest"
     pyarmor obj -j src/
+
 
 .. _pyarmor pack:
 
