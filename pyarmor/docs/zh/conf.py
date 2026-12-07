@@ -17,8 +17,8 @@
 
 # -- Project information -----------------------------------------------------
 
-project = 'Pyarmor'
-copyright = '2025, 2026 德新科技'
+project = 'Pyarmor 9 文档'
+copyright = '2025-2028 德新科技'
 author = '赵俊德'
 
 # The full version, including alpha/beta/rc tags

@@ -1,14 +1,6 @@
-======
- 简介
-======
-
-.. contents:: Pyarmor 9 组成部分
-   :depth: 2
-   :local:
-   :backlinks: top
-
-加密脚本
-========
+==========
+ 功能简介
+==========
 
 为了提高运行加密脚本的性能，在 Pyarmor 9 中增加的四种新的加密脚本类型
 
@@ -17,18 +9,24 @@
 - :term:`ECC`
 - :term:`RFT`
 
+和以前 Pyarmor 8 的加密脚本相比
+
+- 使用简化版的运行辅助扩展模块，对执行性能进行了优化
+- 支持 Freethreading 特性（Python 3.13+）
+
+.. seealso:: `Pyarmor 8 用户文档`__
+
+__ https://pyarmor.readthedocs.io/zh/latest/
+
+加密脚本
+========
+
 .. glossary::
 
   MINI : 加密脚本
       迷你型脚本
 
       以提高执行性能为主要目的，设计目的是用于加密提供 Web 服务的脚本
-
-      和以前的加密脚本相比
-
-      - 使用简化版的运行辅助扩展模块，对执行性能进行了优化
-      - 不直接支持设置加密脚本有效期和绑定加密脚本到固定设备等运行时刻辅助功能
-      - 支持 Freethreading 特性（Python 3.13+）
 
       需要扩展模块 :term:`pyarmor_mini` 才能正常运行
 
@@ -65,11 +63,6 @@
 
       需要扩展模块 :term:`pyarmor_mini` 才能正常运行
 
-.. seealso:: 关于不同加密脚本之间的比较，请参阅 `Pyarmor 功能特征表`__
-
-__ https://pyarmor.readthedocs.io/zh/latest/features.html
-
-
 工程
 ====
 
@@ -78,10 +71,12 @@ __ https://pyarmor.readthedocs.io/zh/latest/features.html
    工程
        工程是需要加密的脚本和加密选项的集合
 
-工程包含脚本，模块和包，以及加密脚本的各种选项
+       工程包含脚本，模块和包，以及加密脚本的各种选项
 
-Pyarmor 子命令
-==============
+Pyarmor 9 使用工程来管理复杂脚本，并正确处理重构过程中出现的问题
+
+Pyarmor 9 子命令
+================
 
 直接加密脚本的命令，适用于初级用户，只提供简单选项
 

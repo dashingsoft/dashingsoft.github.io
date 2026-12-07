@@ -5,9 +5,8 @@
 .. toctree::
    :maxdepth: 3
 
-   features
+   introduction
    tutorials
-   guide
    man
    configuration
    appendix

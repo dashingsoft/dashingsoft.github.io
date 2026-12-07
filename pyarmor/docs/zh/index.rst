@@ -1,7 +1,17 @@
-.. Pyarmor documentation master file, created by
-   sphinx-quickstart on Thu Dec  5 18:30:56 2024.
-   You can adapt this file completely to your liking, but it should at least
-   contain the root `toctree` directive.
+====================
+ Pyarmor 9 用户文档
+====================
+
+:版本: Pyarmor |release|
+:项目: https://github.com/dashingsoft/pyarmor
+:邮箱: pyarmor@163.com
+:作者: 赵俊德
+
+.. note::
+
+   本文档是 Pyarmor 9 相关的新功能的使用文档，关于 Pyarmor 8 的功能，请参阅 `Pyarmor 8 用户文档`__
+
+__ https://pyarmor.readthedocs.io/zh/latest/
 
 目录
 ====
@@ -10,9 +20,8 @@
    :numbered:
    :maxdepth: 2
 
-   user/features
+   user/introduction
    user/tutorials
-   user/guide
    user/man
    user/configuration
    user/appendix

@@ -2,15 +2,33 @@
  使用教程
 ==========
 
+本教程适用于 Pyarmor 9 用户
+
+.. contents::
+   :depth: 2
+   :local:
+   :backlinks: top
+
 快速开始
 ========
 
 安装 Pyarmor
 ------------
 
+Pyarmor 发布在 `PyPI`__ 上面，使用下面的命令直接安装::
+
+    $ pip install pyarmor.cli
+
+这将安装命令 :command:`pyarmor` ，运行下面的命令查看安装是否正确::
+
+    $ pyarmor -v
+    Pyarmor 9.3.2 (trial), 000000, non-profits
+    ...
+
+__ https://pypi.org/project/pyarmor.cli/
+
 加密脚本
 --------
-
 pyarmor obf foo.py
 pyarmor obf src
 pyarmor obf main.py lib
@@ -24,15 +42,19 @@ pyarmor pack -F foo.py
 生成速度更快的脚本
 ------------------
 pyarmor obf -x obf
+pyarmor obf -xx obf
 
 组合加密
 --------
-pyarmor obf -x obf
+pyarmor obf obf
 pyarmor gen dist/foo.py -O dist2
 
-设置脚本有效期和绑定到设备
---------------------------
+设置脚本有效期
+--------------
 借用 Pyarmor 8 的功能，使用组合加密方式
+
+绑定脚本到设备
+--------------
 
 加密包含子目录的包
 ------------------
@@ -43,9 +65,10 @@ pyarmor obf -j src
 ================
 
 创建工程
+加密工程脚本
+打包工程脚本
 修改工程配置
 命令行自动补齐（Pyarmor Shell）
-加密工程脚本
 自引导插件 (BootstrapPlugin)
 
 不可逆加密
@@ -63,10 +86,13 @@ pyarmor build --autofix 1,2,3
 ------------------
 pyarmor build --rand-pool
 
-重构脚本的常用选项
-------------------
+重命名模块名称
+--------------
 
-安全性更高的 ECC 脚本
+删除脚本中的文档字符串
+----------------------
+
+生成安全性更高的 ECC 脚本
 ---------------------
 pyarmor obf -xxx foo.py
 pyarmor build --ecc

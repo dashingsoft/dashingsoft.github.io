@@ -105,9 +105,6 @@ pyarmor pack [-D] [-j] [-x] [--rft] [-O PATH] SCRIPT ...
 pyarmor pack -F [-j] [-x] [--rft] [-O PATH] SCRIPT ...
     打包加密脚本以及所有相关文件成为一个可执行文件
 
-pyarmor pack -E [-j] [-x] [--rft] [-O PATH] SCRIPT ...
-    转换加密脚本成为扩展模块
-
 .. describe:: 选项
 
 .. option:: -D, --onedir
@@ -125,14 +122,6 @@ pyarmor pack -E [-j] [-x] [--rft] [-O PATH] SCRIPT ...
    打包加密脚本成为单文件可执行文件，例如::
 
        pyarmor pack -F --rft -x foo.py
-
-.. option:: -E, --ext
-
-   打包加密脚本成为扩展模块，例如::
-
-       pyarmor pack -E -x foo.py
-
-   不支持转换 :term:`RFT` 脚本为扩展模块
 
 其他选项和 :ref:`pyarmor obf` 完全相同
 
@@ -499,7 +488,7 @@ pyarmor build --randname {0,1}
 pyarmor build --list
     列出工程中所有的脚本
 
-pyarmor build --pack {onefile, onedir, ext} [--mini | --rft | ...]
+pyarmor build --pack {onefile, onedir} [--mini | --rft | ...]
     加密工程脚本，然后打包成为可执行文件或者扩展模块
 
 .. describe:: 说明
@@ -628,9 +617,9 @@ Pyarmor 目前还无法使用 Freethreading Python 运行，但是生成的加�
 
    当使用了通配符或者名称排除器的时候，可以检查工程文件是否正确
 
-.. option:: --pack {onefile, F, onedir, D, ext, E}
+.. option:: --pack {onefile, F, onedir, D}
 
-   组合加密和打包功能，首先加密工程文件，然后打包成为可执行文件或者扩展模块
+   组合加密和打包功能，首先加密工程文件，然后打包成为可执行文件
 
    例如，加密工程成为 :term:`ECC` 脚本，然后生成可执行文件::
 
