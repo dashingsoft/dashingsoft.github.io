@@ -77,6 +77,27 @@ __ https://pypi.org/project/pyarmor.cli/
   # 运行加密脚本
   python dist/foo.py
 
+内置 pyarmor_mini 扩展模块
+--------------------------
+
+使用下面的插件，支持把扩展模块 :term:`pyarmor_mini` 一起发布::
+
+  pyarmor env push plugins MiniPlugin
+
+重新加密脚本::
+
+  pyarmor obf -O dist1 foo.py
+
+  ls dist1/
+
+可以看到输出目录包含 :file:`pyarmor_mini.so`
+
+把整个目录 :file:`dist1` 的内容拷贝到目标设备，就不再需要安装依赖包 `pyarmor.mini` ，直接运行 :file:`dist/foo.py` 即可
+
+关闭这个功能使用下面的命令::
+
+  pyarmor env pop plugins MiniPlugin
+
 打包加密脚本
 ------------
 
@@ -131,9 +152,9 @@ __ https://pypi.org/project/pyarmor.cli/
 
   pyarmor env set mix_str 10
 
-混淆长度范围之内在 10 和 200 之间的字符串::
+混淆长度范围之内在 6 和 200 之间的字符串::
 
-  pyarmor env set mix_str 10 200
+  pyarmor env set mix_str 6 200
 
 重新禁用混淆字符串::
 
@@ -172,6 +193,7 @@ __ https://pyarmor.readthedocs.io/zh/latest/tutorial/getting-started.html#id10
 使用 :ref:`pyarmor init` 在当前目录创建工程，同时设置工程的主脚本，模块和包::
 
   cd /path/to/myproject/src
+
   pyarmor init -e main.py -m fibo.py -m fibo2.py -p pkga -p lib/pkg
 
 查看工程文件::
@@ -209,9 +231,12 @@ __ https://pyarmor.readthedocs.io/zh/latest/tutorial/getting-started.html#id10
 
   pyarmor env push excludes venv "test_*.py" fibo.py
 
-删除或者清空过滤器::
+删除某一个过滤条件::
 
   pyarmor env pop excludes fibo.py
+
+清空整个过滤器::
+
   pyarmor env reset excludes
 
 禁用自动搜索模式::
@@ -231,44 +256,30 @@ __ https://pyarmor.readthedocs.io/zh/latest/tutorial/getting-started.html#id10
 
   pyarmor build -O dist2
 
-生成运行速度更快的 :term:`MINI` 加密脚本，使用选项 :option:`--MINI`::
+生成运行速度更快的 :term:`MINI` 加密脚本，使用选项 :option:`--mini`::
 
   pyarmor build --mini -O dist3
 
 发布工程脚本
 ------------
 
-在 pyproject.toml
+只需要增加依赖包 :term:`pyarmor.mini` ，就可以使用原来的方式发布加密脚本
 
-[project]
-dependencies = [ "pyarmor.mini ~= 4.0" ]
+在 :file:`pyproject.toml` 中，增加一行::
 
-或者在 setup.py
+  [project]
+  ...
+  dependencies = [
+    ...
+    "pyarmor.mini ~= 4.0"
+    ]
 
-install_requires=[
+或者在 :file:`setup.py` 中增加一行::
+
+  install_requires=[
+        ...
         'pyarmor.mini~=4.0'
     ],
-
-然后就可以使用原来的项目文件进行发布
-
-内置 pyarmor_mini 扩展模块
---------------------------
-
-使用下面的插件，支持把扩展模块 :term:`pyarmor_mini` 包含在工程中::
-
-  pyarmor env push plugins MiniPlugin
-
-重新构建工程::
-
-  pyarmor build
-
-可以看到输出目录包含 :file:`pyarmor_mini.so`
-
-这样工程就不需要安装依赖包 `pyarmor.mini`
-
-关闭这个功能使用下面的命令::
-
-  pyarmor env pop plugins MiniPlugin
 
 打包工程脚本
 ------------
@@ -341,7 +352,7 @@ install_requires=[
 
 重构属于不可逆的加密方式，没有人能依据重构脚本得到原来对应的名称
 
-重构脚本一般需要组合其他加密脚本使用
+重构脚本生成之后，可以作为普通脚本使用其他方式继续加密
 
 重构简单脚本
 ------------
@@ -448,7 +459,7 @@ install_requires=[
 使用随机名称
 ------------
 
-默认情况下，重命名后的名称是以数值依次递增，例如 ``pyarmor__1``, ``pyarmor__2`` 等
+默认情况下，重命名后的名称是依次递增的数值，例如 ``pyarmor__1``, ``pyarmor__2`` 等
 
 如果需要使用随机名称，使用选项 :option:`randname`::
 
@@ -510,10 +521,6 @@ install_requires=[
 在工程中使用选项 :option:`--ecc`::
 
   pyarmor build --ecc
-
-使用该选项三次，生成安全性最高的脚本(:term:`ECC`)::
-
-  pyarmor obf -xxx foo.py
 
 :term:`ECC` 脚本安全性更高，运行性能也快于默认脚本类型 :term:`VMC`
 
@@ -720,12 +727,24 @@ Pyarmor 虽然还不能使用 Free-threading Python 运行，但是生成的加�
 
 Pyarmor 是混淆脚本的工具，并不具备反调试和防止内存拷贝等功能
 
-目前 Pyarmor 支持的方式是把加密脚本转换成为扩展模块对应的 C 源代码
+Pyarmor 使用不可逆加密来保证脚本不会被恢复
+
+使用 :term:`RFT` 和 :term:`ECC` 的组合加密脚本，即便用户修改 CPython 的源代码，自己编译 Python 解释器去执行加密脚本，也不可能得到得到原来的脚本
+
+但是 Pyarmor 本身不提供运行时刻的内存保护，以及反调试的功能，运行时刻的数据无法进行直接的保护
+
+如果你发布的是 PyInstaller 打包的可执行文件，也就是说，Python 的解释器是你自己提供的（PyInstaller 会生成一个内置的解释器），那么，可以使用很多保护可执行文件和动态库的工具进行保护
+
+如果你发布的是一个包，也就是说，Python 解释器是外部的，这从原理上来说，是很难实现反调试功能的
+
+目前 Pyarmor 提供的支持的方式是把加密脚本转换成为扩展模块对应的 C 源代码
+
+用户可以结合任何保护 C 的第三方工具来实现反调试相关的功能
 
 使用 pyarmor.cli.buildext 可以生成加密脚本对应的扩展模块 C 代码::
 
   python -m pyarmor.cli.buildext dist/foo.py
 
-  python -m pyarmor.cli.buildext -R dist/
+查看所有的用法::
 
-用户可以结合任何保护 C 的第三方工具来实现凡调试相关的功能
+  python -m pyarmor.cli.buildext -h
