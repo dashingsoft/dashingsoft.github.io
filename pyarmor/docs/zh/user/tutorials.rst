@@ -449,6 +449,38 @@ __ https://pyarmor.readthedocs.io/zh/latest/tutorial/getting-started.html#id10
 
   ls -lR dist6
 
+==========
+ 高级教程
+==========
+
+不可逆加密脚本 :term:`ECC`
+==========================
+
+使用下面的命令生成目前安全性最高的 :term:`ECC` 脚本::
+
+  pyarmor obf -xxx foo.py
+
+在工程中使用选项 :option:`--ecc`::
+
+  pyarmor build --ecc
+
+使用该选项三次，生成安全性最高的脚本(:term:`ECC`)::
+
+  pyarmor obf -xxx foo.py
+
+:term:`ECC` 脚本安全性更高，运行性能也快于默认脚本类型 :term:`VMC`
+
+但是构建时间较长，因为需要是用 GCC 或者 CLANG 编译 C 文件代码，这特别消耗时间
+
+转换加密脚本为扩展模块
+======================
+
+安全性优先的加密策略
+====================
+
+性能优先的加密策略
+==================
+
 高级重构功能
 ============
 
@@ -544,13 +576,37 @@ __ https://pyarmor.readthedocs.io/zh/latest/tutorial/getting-started.html#id10
 高级自动重构
 ------------
 
-pyarmor build --autofix 3
+高级重构策略是优先重命名工程中所有函数，类和方法，对于无法正确处理的属性，需要人工增加规则
 
-高级功能
-========
+这种方式基本能重命名自己写的脚本里面的所有名称，但是一般不会完全自动修正，通常需要人工增加规则
+
+在一个新的目录下面建立新工程::
+
+  cd /path/to/project/
+  mkdir myrft
+  cd myrft
+  pyarmor init -e ../main.py -m ../*.py -p ../pkg1
+
+首先对工程进行重构，生成无法处理的属性数据::
+
+  pyarmor build --rft
+
+然后应用高级自动重构，读取重构过程中生成的无法识别的数据，自动生成重构规则::
+
+  pyarmor build --autofix 3
+
+再次重构工程，应用自动生成的重构规则::
+
+  pyarmor build --rft
+
+运行重构脚本，看是否重构成功::
+
+  python dist/main.py
+
+如果不可以的话，就需要参考上面的章节人工添加重构规则
 
 Freethreading Python 支持
--------------------------
+=========================
 
 Pyarmor 9 所有加密脚本都可以使用 Free-threading Python 运行
 
@@ -558,37 +614,11 @@ Pyarmor 虽然还不能使用 Free-threading Python 运行，但是生成的加�
 
 只需要在运行环境使用安装支持 Free-threading 的运行包 :term:`pyarmor.mini` 即可
 
-生成安全性更高的 :term:`ECC` 脚本
----------------------------------
-
-使用下面的命令生成目前安全性最高的 :term:`ECC` 脚本::
-
-  pyarmor obf -xxx foo.py
-
-在工程中使用选项 :option:`--ecc`::
-
-  pyarmor build --ecc
-
-使用该选项三次，生成安全性最高的脚本(:term:`ECC`)::
-
-  pyarmor obf -xxx foo.py
-
-:term:`ECC` 脚本安全性更高，运行性能也快于默认脚本类型 :term:`VMC`
-
-但是构建时间较长，因为需要是用 GCC 或者 CLANG 编译 C 文件代码，这特别消耗时间
-
-另外，在 Free-threading Python 中需要使用 :option:`--ecc-nogil` 生成的脚本::
+对于 :term:`ECC` 脚本来说，需要使用 :option:`--ecc-nogil` 生成专用的脚本::
 
   pyarmor build --ecc-nogil -O dist-nogil
 
-转换加密脚本为扩展模块
-----------------------
-
-安全性优先的加密策略
---------------------
-
-性能优先的加密策略
-------------------
+直接使用 :option:`--ecc` 使用的脚本无法被 Free-threading Python 运行
 
 定制和扩展
 ==========
