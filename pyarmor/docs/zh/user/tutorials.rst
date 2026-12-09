@@ -2,7 +2,7 @@
  使用教程
 ==========
 
-本教程适用于 Pyarmor 9 用户
+本教程适用于 Pyarmor 9 用户 (Pyarmor 9.3.2+)
 
 .. contents::
    :depth: 2
@@ -29,379 +29,425 @@ __ https://pypi.org/project/pyarmor.cli/
 
 加密脚本
 --------
-pyarmor obf foo.py
-pyarmor obf src
-pyarmor obf main.py lib
-pyarmor obf src/*.py
+
+.. program:: pyarmor obf
+
+使用命令 :ref:`pyarmor obf` 来加密简单脚本，默认输出是目录 :file:`dist`
+
+加密指定文件 :file:`foo.py`::
+
+    pyarmor obf foo.py
+
+运行生成的加密文件::
+
+    python dist/foo.py
+
+递归加密指定目录 :file:`src` 下面的所有脚本::
+
+    pyarmor obf src
+
+查看生成的加密脚本::
+
+    ls dist/src
+
+同时指定加密脚本和目录::
+
+    pyarmor obf main.py lib
+
+使用通配符指定文件::
+
+    pyarmor obf src/*.py
 
 发布加密脚本
 ------------
-pyarmor pack foo.py
-pyarmor pack -F foo.py
+
+发布加密脚本到其他设备，需要拷贝加密脚本 :file:`dist/foo.py` 到目标设
+备，并在目标设备安装运行包 ::term:`pyarmor.mini`::
+  # 构建设备: 生成发布包
+  tar czf dist.tar.gz dist/foo.py
+
+  # 目标设备:
+
+  # 安装 pyarmor.mini
+  pip install pyarmor.mini
+
+  # 解压发布包
+  tar xzf dist.tar.gz
+
+  # 运行加密脚本
+  python dist/foo.py
+
+打包加密脚本
+------------
+
+需要发布加密脚本到没有安装 Python 的设备，在构建设备先安装 PyInstaller::
+
+  pip install PyInstaller
+
+然后使用 :ref:`pyarmor pack` 命令加密并打包 :file:`foo.py` 到目录 :file:`dist2`::
+
+  pyarmor pack -O dist2 foo.py
+
+  # 查看输出结果
+  ls ./dist2
+
+  # 打包整个输出目录
+  tar czf dist2.tar.gz dist2/
+
+把整个目录打包之后拷贝到目标设备，直接运行该目录下面的可执行文件::
+
+  # 目标设备
+  tar xzf dist2.tar.gz
+  ls dist2/
+  dist2/foo
+
+也可以使用选项 :option:`pyarmor pack -F` 直接生成一个加密文件::
+
+  pyarmor pack -F -O dist3 foo.py
+
+  ls dist3/
+
+然后把这个可执行文件拷贝到目标设备运行即可
+
+使用命令 :ref:`pyarmor env` 可以为 PyInstaller 设置选项 ``--clean --name foo`` ，例如::
+
+  pyarmor env push pack:pyi_options -- --clean --name foo
 
 生成速度更快的脚本
 ------------------
-pyarmor obf -x obf
-pyarmor obf -xx obf
 
-组合加密
---------
-pyarmor obf obf
-pyarmor gen dist/foo.py -O dist2
+默认生成的加密脚本是兼具速度和安全性的类型 :term:`VMC` 脚本
 
-设置脚本有效期
---------------
-借用 Pyarmor 8 的功能，使用组合加密方式
+如果对运行性能要求很高，使用选项 :option:`-x` 生成速度最快的 :term:`MINI` 脚本，当然这会降低安全性::
+
+  pyarmor obf -x -O dist4 foo.py
+
+组合加密设置脚本有效期
+----------------------
+
+Pyarmor 9 的脚本可以和 Pyarmor 8 组合使用来设置脚本有效期
+
+第一步先生成加密脚本 :file:`temp/foo.py`::
+
+  pyarmor obf foo.py -O temp
+
+然后继续使用 Pyarmor 8 命令加密::
+
+  pyarmor gen --expired 2026-12-31 -O dist5 temp/foo.py
+
+最终生成的脚本是 :file:`dist5/foo.py` ，其有效期到 2026年12月31日
 
 绑定脚本到设备
 --------------
 
-加密包含子目录的包
-------------------
-pyarmor env set recursive 1
-pyarmor obf -j src
+实现方式和设置脚本有效期一样，使用组合加密和 `Pyarmor 8 的绑定到设备功能`__
+
+__ https://pyarmor.readthedocs.io/zh/latest/tutorial/getting-started.html#id10
 
 使用工程管理脚本
 ================
 
-创建工程
-加密工程脚本
-打包工程脚本
-修改工程配置
-命令行自动补齐（Pyarmor Shell）
-自引导插件 (BootstrapPlugin)
+快速创建工程
+------------
 
-不可逆加密
-==========
+.. program:: pyarmor init
+
+使用 :ref:`pyarmor init` 在当前目录创建工程，同时设置工程的主脚本，模块和包::
+
+  cd /path/to/myproject/src
+  pyarmor init -e main.py -m fibo.py -m fibo2.py -p pkga -p lib/pkg
+
+查看工程文件::
+
+  pyarmor build -L
+
+也可以使用 :option:`-s` 指定工程源文件路径，在其他目录创建工程::
+
+  cd /path/to/myproject/
+  mkdir build
+  cd build
+  pyarmor init -s ../src
+
+创建工程之后，:ref:`pyarmor init` 也可以用来继续添加工程文件::
+
+  pyarmor init  -e ../src/main.py
+  pyarmor init -m ../src/fibo.py -p ../src/pkga
+  pyarmor init -m "../utils/*.py"
+
+创建自动搜索工程
+----------------
+
+使用选项 :option:`-a` 在当前目录创建能自动搜索脚本的工程::
+
+  cd /path/to/myproject/src/
+  pyarmor init -a
+
+使用自动搜索模式的工程自动递归搜索源文件目录下面的所有脚本
+
+查看工程中包含的脚本::
+
+  pyarmor build -L
+
+排除不需要加密的目录和脚本::
+
+  pyarmor env push excludes venv "test_*.py" fibo.py
+
+删除或者清空过滤器::
+
+  pyarmor env pop excludes fibo.py
+  pyarmor env reset excludes
+
+禁用自动搜索模式::
+
+  pyarmor env set auto_search 0
+
+加密工程脚本
+------------
+
+.. program:: pyarmor build
+
+生成默认 :term:`VMC` 加密脚本，直接在工程目录下面执行::
+
+  pyarmor build
+
+默认输出目录为 :file:`dist` ，使用选项 :option:`-O` 可以指定输出目录::
+
+  pyarmor build -O dist2
+
+生成运行速度更快的 :term:`MINI` 加密脚本，使用选项 :option:`--MINI`::
+
+  pyarmor build --mini -O dist3
+
+发布工程脚本
+------------
+
+增加依赖 `pyarmor.mini` ，版本号在加密脚本头部
+
+打包工程脚本
+------------
+
+使用选项 :option:`--pack` 可以打包工程的主脚本 :file:`main.py`::
+
+  pyarmor build --pack onedir -O dist4
+
+该命令加密整个工程的所有脚本为 :term:`VMC` 加密脚本，然后打包加密脚本到目录 :file:`dist4` ，同时生成可执行文件 :command:`dist4/main`
+
+可以直接把整个输出目录拷贝到任何设备，执行其中的命令 :command:`main`
+
+也可以打包成为单个可执行文件::
+
+  pyarmor build --pack onedir -O dist5 --mini
+
+这个命令加密工程文件为 :term:`MINI` 脚本，并打包生成一个可执行文件 :file:`dist5/main`
+
+直接拷贝这个可执行文件到任何设备执行
+
+修改工程配置
+------------
+
+修改工程主脚本::
+
+  pyarmor env set scripts main.py
+
+增加新的脚本::
+
+  pyarmor env push scripts utils.py
+
+增加新的模块::
+
+  pyarmor env push modules fibo.py cook.py
+
+增加新的包::
+
+  pyarmor env push packages joker
+
+清除工程设置，慎用::
+
+  pyarmor init -C
+
+命令行自动补齐
+--------------
+
+使用 Pyarmor Shell 可以实现子命令，选项，文件等自动补齐
+
+使用 :ref:`pyarmor env` 不带参数，可以直接进入工程域::
+
+  $ pyarmor env
+  (project)
+
+输入 :kbd:`?` 然后在键入 :kbd:`Enter` ，显示所有可用的交互命令::
+
+  (project) ?
+  cd exit get help info ls pop push reset set use
+  (project)
+
+依次输入 :kbd:`set` :kbd:`Space` :kbd:`Tab`, 显示可用选项，继续输入 :kbd:`p` :kbd:`a` :kbd:`Tab` ，可以补齐选项 ``package``::
+
+  (project) set packages mypkg
+
+这里可以方便设置和修改工程属性
+
+重构脚本
+========
+
+重构相当于把脚本重新写了一遍，只是把函数，类，属性，方法等名称替换成为没有意义的名称
+
+重构属于不可逆的加密方式，没有人能依据重构脚本得到原来对应的名称
+
+重构脚本一般需要组合其他加密脚本使用
 
 重构简单脚本
 ------------
-pyarmor obf --rft foo.py
 
-使用工程重构复杂脚本
---------------------
-pyarmor build --autofix 1,2,3
+.. program:: pyarmor obf
 
-使用随机名称重命名
-------------------
-pyarmor build --rand-pool
+使用选项 :option:`--rft` 可以生成重构脚本::
 
-重命名模块名称
---------------
+  pyarmor obf --rft -O rdist foo.py
 
-删除脚本中的文档字符串
-----------------------
+  cat rdist/foo.py
 
-生成安全性更高的 ECC 脚本
----------------------
-pyarmor obf -xxx foo.py
-pyarmor build --ecc
+重构之后组合加密，使用下面的命令::
 
-转换加密脚本为扩展模块
-----------------------
+  pyarmor obf --rft -x -O rdist1 foo.py
+  cat rdist1/foo.py
 
-高级功能
-========
+  pyarmor obf --rft -xx -O rdist2 foo.py
+  cat rdist2/foo.py
 
-Freethreading Python 支持
--------------------------
+使用工程重构脚本
+----------------
 
-安全性优先的加密策略
---------------------
+.. program:: pyarmor build
 
-性能优先的加密策略
-------------------
+创建一个包含复杂脚本 :file:`queens.py` 的新工程::
 
-定制和扩展
-==========
+  mkdir test && cd test
+  pyarmor init -e queens.py
 
-修改 mix_str 设置
-加密插件示例
+使用下面的命令进行重构并运行加密脚本::
 
-.. contents:: 目录
-   :depth: 2
-   :local:
-   :backlinks: top
+  pyarmor build --rft
 
-.. highlight:: console
+  cat dist/queens.py
 
-在本教程中，均以下面的目录结构为例来进行说明::
+  python dist/queens.py
 
-  project/src/
-      ├── foo.py
-      ├── fibo.py
-      ├── jsontool.py
-      └── tomjson/
-          ├── __init__.py
-          ├── encoder.py
-          ├── decoder.py
-          └── scanner.py
-
-如果没有特别说明，本教程中默认的目录都是::
-
-  $ cd project/src/
-
-示例脚本的下载地址
-
-安装和注册 Pyarmor
-==================
-
-Pyarmor 发布在 PyPI 上面，使用下面的命令直接安装::
-
-  $ pip install pyarmor.cli
-
-重构功能需要购买相应的许可证并进行注册
-
-生成重构型脚本
-==============
-
-下面我们来说明如何重构一个简单脚本 `foo.py`
-
-首先为其创建一个工程，工程只包含一个脚本 `foo.py`::
-
-  $ pyarmor init -e foo.py
-
-然后构建工程，指定输出类型为重构型脚本::
-
-  $ pyarmor build --rft
-
-默认输出是在 `dist` ，查看输出脚本::
-
-  $ cat dist/foo.py
-
-运行重构后的脚本::
-
-  $ python dist/foo.py
-
-重构脚本只是对函数，参数，变量以及类，方法，属性进行了重命名，所以使用方式和原来的脚本一样
-
-重构复杂脚本
-------------
-
-默认选项可以重构简单脚本，对于复杂脚本，重构之后脚本可能无法正确运行。
-
-例如，我们重新创建一个包含复杂脚本 `fibo.py` 的新工程::
-
-  $ pyarmor init --clean -e fibo.py
-
-当使用下面的命令生成重构型脚本的时候，最后会出现如下警告::
-
-  $ pyarmor build --rft
-  ...
-  WARNING There are variables of unknown type
-  WARNING There are function calls which may use unknown arguments
-  ...
-
-运行重构脚本会报错::
-
-  $ python dist/fibo.py
+结果是出现类似这样的运行错误::
 
   AttributeError: 'pyarmor__7' object has no attribute 'run'
 
-这时候可以使用下面的命令自动生成额外的重构规则::
+这时候可以使用 :option:`--autofix` 自动生成额外的重构规则::
 
-  $ pyarmor build --autofix 1
+  pyarmor build --autofix 1
 
 然后再次执行重构命令::
 
-  $ pyarmor build --rft
+  pyarmor build --rft
 
 运行重构后的脚本::
 
-  $ python dist/fibo.py
+  python dist/queens.py
 
-使用上面的方法生成的重构规则会保留所有未知的属性，也就是说，如果不能确定某一个属性是否需要重命名，那么所有脚本中和该属性重名的名称都保留不变
+自动修正模式可以递增使用，每次使用都会新增重构规则
 
-如果需要重命名所有类方法和属性，可以清除上面生成的规则::
+如果依旧出现问题，可以重复几次下面的循环::
 
-  $ pyarmor build --autofix 0
+  pyarmor build --autofix 1
+  pyarmor build --rft
+  python dist/queens.py
 
-然后根据需要人工配置重构规则，但是这需要学习和了解重构规则的使用方法，详细内容请参考后面高级重构功能
+使用上面的方法生成的重构规则会保留所有未知的属性，可能会造成很多名称没有改变
 
-生成迷你型脚本（MINI）
-======================
+可以通过调整自动修正模式的方式，重命名更多名称
 
-生成迷你型加密脚本需要首先安装包 :term:`pyarmor.mini`::
+但是已经生成修正规则会影响重构结果，所以首先清空原来的自动修正规则::
 
-  $ pip install pyarmor.mini
+  pyarmor build --autofix 0
+  pyarmor build --rft
 
-我们依旧使用上例中创建的工程，使用相同配置生成迷你型脚本::
+然后使用新的自动重构模式::
 
-  $ pyarmor build --mini
+  pyarmor build --autofix 2
+  pyarmor build --rft -O dist2
+  python dist/queens.py
 
-查看加密脚本::
-
-  $ cat dist/fibo.py
-
-运行加密之后的脚本::
-
-  $ python dist/fibo.py
-
-迷你型脚本的不可逆程度基本和 .pyc 文件相当，所以一般会首先对脚本进行重构，增加其不可逆程度，然后在生成迷你型脚本。使用下面的命令可以直接生成迷你型重构脚本::
-
-  $ pyarmor build --mini-rft
-
-一般情况下，首先单独生成重构型脚本进行调试，调试通过之后直接使用相同配置生成迷你型脚本
-
-发布迷你型脚本
---------------
-
-发布迷你型脚本需要把依赖包 :term:`pyarmor.mini` 加入到发布包中
-
-或者在运行环境直接安装依赖包::
-
-  $ pip install pyarmor.mini
-
-不是所有的平台都支持 pyarmor.mini，目前仅支持五个平台
-
-- linux.x86_64, darwin.x86_64, windows.x86_64
-- linux.aarch64, darwin.arm64
-
-支持 Freethreading
-------------------
-
-迷你型脚本支持 Free-threading (Python 3.13+) 特性
-
-但是 Pyarmor 还不支持使用 Free-threaded 的 Python 生成迷你加密脚本，需要使用正常的 Python 生成迷你加密脚本
-
-可以在任意平台使用大小版本号相同的 Python 生成迷你脚本，然后在支持 Free-threading 的 Python 环境，使用 `pip >=24.1` 安装依赖包 :term:`pyarmor.mini` 即可(这样安装的就是支持 Freethreading 的扩展模块 `pyarmor_mini` ，支持 Freethreading 的 wheel 标签为 `cp313-cp313t`)
-
-生成虚拟型脚本（VMC）
-=====================
-
-.. versionadded:: 9.2.2
-
-生成虚拟型加密脚本也需要首先安装包 :term:`pyarmor.mini`::
-
-  $ pip install pyarmor.mini
-
-我们依旧使用上例中创建的工程，使用相同配置生成虚拟型脚本::
-
-  $ pyarmor build --vmc
-
-查看加密脚本::
-
-  $ cat dist/fibo.py
-
-运行加密之后的脚本::
-
-  $ python dist/fibo.py
-
-使用下面的命令可以生成虚拟型重构脚本::
-
-  $ pyarmor build --vmc-rft
-
-一般情况下，首先单独生成重构型脚本进行调试，调试通过之后直接使用相同配置生成虚拟型脚本
-
-发布虚拟型脚本
---------------
-
-运行虚拟型脚本同样需要把依赖包 :term:`pyarmor.mini` 一起发布
-
-或者在运行环境直接安装依赖包::
-
-  $ pip install pyarmor.mini
-
-虚拟型脚本也支持运行环境的 Free-threaded Python，和发布迷你型脚本的操作是一样的
-
-生成嵌入型脚本（ECC）
-=====================
-
-.. version-added:: 9.2.2
-
-生成嵌入型脚本需要配置 C 编译器，其配置方法和 BCC 模式完全一样
-
-生成嵌入型加密脚本也需要安装包 :term:`pyarmor.mini`::
-
-  $ pip install pyarmor.mini
-
-我们依旧使用上例中创建的工程，使用相同配置生成嵌入型脚本::
-
-  $ pyarmor build --ecc
-
-查看加密脚本::
-
-  $ cat dist/fibo.py
-
-运行加密之后的脚本::
-
-  $ python dist/fibo.py
-
-使用下面的命令可以生成嵌入型重构脚本::
-
-  $ pyarmor build --ecc-rft
-
-一般情况下，首先单独生成重构型脚本进行调试，调试通过之后直接使用相同配置生成嵌入型脚本
-
-发布嵌入型脚本
---------------
-
-运行嵌入型脚本同样需要把依赖包 :term:`pyarmor.mini` 一起发布
-
-或者在运行环境直接安装依赖包::
-
-  $ pip install pyarmor.mini
-
-嵌入型脚本也支持运行环境的 Freethreading Python，但是需要使用下面的命令专门构建支持该环境的脚本::
-
-  $ pyarmor build --ecc-nogil
-
-然后在运行环境，安装支持 Freethreading Python 的 :term:`pyarmor.mini` 。 例如::
-
-  $ python3.13t -m pip install pyarmor.mini
+重构脚本也可以正常运行，比较和原来的重构脚本，就会发现基本所有的名称都被重命名了
 
 重构包
-======
+------
 
-下面说明如何重构包 tomjson
-
-首先创建一个工程，包含包 tomjson::
-
-  $ pyarmor init --clean -p tomjson
-
-因为外部模块需要导入包中的类和函数，所以这些输出的名称不能进行重命名
-
-这就需要启用自动输出选项 `export_mode`::
-
-  $ pyarmor env -p set rft:export_mode 1
-
-这样的话，模块属性 ``__all__`` 中列出的名称不会被重命名
+自动输出选项 `export_mode` 可以保持模块属性 ``__all__`` 中列出的名称不会被重命名
 
 - 如果该名称是一个类，那么类的属性和方法，都不会进行重命名
 - 如果该名称是一个函数，那么函数的参数也不会进行重命名
 
-然后重构整个包::
+创建一个工程，首先不启用自动输出功能::
 
-  $ pyarmor build --rft
+  pyarmor init -p tomjson
+  pyarmor build --rft
 
-也可以根据需要生成迷你型加密包::
+  ls dist/tomjson
 
-  $ pyarmor build --mini-rft
+然后配置构建环境，启用自动输出功能::
 
-发布迷你型加密包需要把包 :term:`pyarmor.mini` 作为依赖先进行安装
+  pyarmor env set rft:export_mode 1
+  pyarmor build --rft -O dist2
 
-创建复杂工程
-============
+  ls dist2/tomjson
 
-.. program:: pyarmor init
+比较两者的输出结果
 
-下面我们来创建一个工程，包含当前目录下面的脚本 jsontool.py 以及内部包 tomjson，但是不包含 fibo.py 和 venv 目录::
+使用随机名称
+------------
 
-  $ pyarmor init --clean --src . -r --exclude fibo.py --exclude venv
+默认情况下，重命名后的名称是以数值依次递增，例如 ``pyarmor__1``, ``pyarmor__2`` 等
 
-该命令会自动搜索 :option:`--src` 下面的文件和目录，把发现的模块和包自动增加到工程中
+如果需要使用随机名称，使用选项 :option:`randname`::
 
-查看工程包含的所有项目::
+  pyarmor build --randname 1
+  pyarmor build --rft -O dist3
 
-  $ pyarmor build --list
+禁用随机名称使用下面的命令::
 
-重构整个工程::
+  pyarmor build --randname 0
+  pyarmor build --rft -O dist3
 
-  $ pyarmor build --rft
+删除脚本中的文档字符串
+----------------------
 
-运行一下重构后的脚本::
+修改构建环境参数，然后重新构建工程::
 
-  $ python dist/jsontool.py
+  pyarmor env rft:remove_docstr 1
+  pyarmor build --rft -O dist4
+
+内置名称重命名模式
+------------------
+
+重命名内置函数，例如 `print`, `open` 等
+
+修改构建环境参数，然后重新构建工程::
+
+  pyarmor env rft:builtin_mode 1
+  pyarmor build --rft -O dist5
+
+重命名模块名称
+--------------
+
+模块名称也可以被重命名，但是主脚本不会被重命名，在工程 ``scripts`` 中脚本都不会被重命名
+
+创建一个新工程，包含主脚本和一个包::
+
+  cd /path/to/test
+  pyarmor init -e main.py -p joker
+
+修改构建环境参数，然后重新构建工程::
+
+  pyarmor env rft:rename_module_name 1
+  pyarmor build --rft -O dist6
+  python dist6/main.py
+
+  ls -lR dist6
 
 高级重构功能
 ============
@@ -422,7 +468,7 @@ Pyarmor 发布在 PyPI 上面，使用下面的命令直接安装::
 
 如果提示属性名称 ``xxxx`` 不存在，最简单的方式是直接增加排除规则，不重命名该属性::
 
-  $ pyarmor env -p set rft:exclude_names xxxx
+  $ pyarmor env set rft:exclude_names xxxx
 
 这样可以简化配置，但是可能造成更多的名称没有被重命名
 
@@ -450,9 +496,9 @@ Pyarmor 发布在 PyPI 上面，使用下面的命令直接安装::
        obj.run()
        return obj.result
 
-另外一种解决方案是不修改脚本，使用规则指定需要修改的属性。例如，下面的规则指定模块 `fibo` 中的函数 `fib` 中变量 `obj` 的所有属性都进行重命名::
+另外一种解决方案是不修改脚本，使用规则指定需要修改的属性。例如，下面的规则指定模块 ``fibo`` 中的函数 ``fib`` 中变量 ``obj`` 的所有属性都进行重命名::
 
-  $ pyarmor env -p push rft:attr_rules "fibo::fib:obj.*"
+  $ pyarmor env push rft:attr_rules "fibo::fib:obj.*"
 
 配置新规则之后，需要重新构建工程::
 
@@ -463,11 +509,11 @@ Pyarmor 发布在 PyPI 上面，使用下面的命令直接安装::
 
 如果错误提示是参数名称不存在，那么可以直接禁用重命名参数::
 
-  $ pyarmor env -p set rft:argument_mode 0
+  $ pyarmor env set rft:argument_mode 0
 
 或者也可以仅重命名 posonly 参数和 vararg 和 kwarg 参数::
 
-  $ pyarmor env -p set rft:argument_mode 1
+  $ pyarmor env set rft:argument_mode 1
 
 这样可以简化配置，但是大部分参数可能没有被重命名
 
@@ -488,9 +534,67 @@ Pyarmor 发布在 PyPI 上面，使用下面的命令直接安装::
 
 使用下面的命令配置函数 `show` 的参数不能进行重命名::
 
-  $ pyarmor env -p set rft:argument_mode 3
-  $ pyarmor env -p push rft:exclude_funcs fibo::show
+  $ pyarmor env set rft:argument_mode 3
+  $ pyarmor env push rft:exclude_funcs fibo::show
 
 配置修改之后，需要重新构建脚本::
 
   $ pyarmor build --rft
+
+高级自动重构
+------------
+
+pyarmor build --autofix 3
+
+高级功能
+========
+
+Freethreading Python 支持
+-------------------------
+
+Pyarmor 9 所有加密脚本都可以使用 Free-threading Python 运行
+
+Pyarmor 虽然还不能使用 Free-threading Python 运行，但是生成的加密脚本却可以
+
+只需要在运行环境使用安装支持 Free-threading 的运行包 :term:`pyarmor.mini` 即可
+
+生成安全性更高的 :term:`ECC` 脚本
+---------------------------------
+
+使用下面的命令生成目前安全性最高的 :term:`ECC` 脚本::
+
+  pyarmor obf -xxx foo.py
+
+在工程中使用选项 :option:`--ecc`::
+
+  pyarmor build --ecc
+
+使用该选项三次，生成安全性最高的脚本(:term:`ECC`)::
+
+  pyarmor obf -xxx foo.py
+
+:term:`ECC` 脚本安全性更高，运行性能也快于默认脚本类型 :term:`VMC`
+
+但是构建时间较长，因为需要是用 GCC 或者 CLANG 编译 C 文件代码，这特别消耗时间
+
+另外，在 Free-threading Python 中需要使用 :option:`--ecc-nogil` 生成的脚本::
+
+  pyarmor build --ecc-nogil -O dist-nogil
+
+转换加密脚本为扩展模块
+----------------------
+
+安全性优先的加密策略
+--------------------
+
+性能优先的加密策略
+------------------
+
+定制和扩展
+==========
+
+修改 mix_str 设置
+
+自引导插件 (BootstrapPlugin)
+
+加密插件示例
