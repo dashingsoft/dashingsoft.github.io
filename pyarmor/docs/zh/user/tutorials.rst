@@ -251,6 +251,25 @@ install_requires=[
 
 然后就可以使用原来的项目文件进行发布
 
+内置 pyarmor_mini 扩展模块
+--------------------------
+
+使用下面的插件，支持把扩展模块 :term:`pyarmor_mini` 包含在工程中::
+
+  pyarmor env push plugins MiniPlugin
+
+重新构建工程::
+
+  pyarmor build
+
+可以看到输出目录包含 :file:`pyarmor_mini.so`
+
+这样工程就不需要安装依赖包 `pyarmor.mini`
+
+关闭这个功能使用下面的命令::
+
+  pyarmor env pop plugins MiniPlugin
+
 打包工程脚本
 ------------
 
@@ -710,10 +729,3 @@ Pyarmor 是混淆脚本的工具，并不具备反调试和防止内存拷贝等
   python -m pyarmor.cli.buildext -R dist/
 
 用户可以结合任何保护 C 的第三方工具来实现凡调试相关的功能
-
-============
- 定制和扩展
-============
-
-pyarmor env push plugins BootPlugin
-pyarmor env push plugins MiniPlugin
