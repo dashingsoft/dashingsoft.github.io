@@ -26,10 +26,7 @@ pyarmor obf -h
     显示命令帮助
 
 pyarmor obf [-x] [--rft] [-O PATH] SCRIPT ...
-    使用默认选项生成加密脚本
-
-pyarmor obf -j [-x] [--rft] [-O PATH] SCRIPT ...
-    借用工程选项加密命令行列出的脚本
+    生成加密脚本
 
 .. describe:: 选项
 
@@ -64,16 +61,6 @@ pyarmor obf -j [-x] [--rft] [-O PATH] SCRIPT ...
 
    指定加密脚本的输出路径，默认是 :file:`dist`
 
-.. option:: -j
-
-   使用该选项使用当前加密环境的选项设置来加密脚本
-
-   没有指定该选项，那么加密脚本使用的是默认选项
-
-   对于复杂脚本，默认选项不工作，就需要使用该选项
-
-   请参考下面如何排除包中特定目录的例子
-
 参数 SCRIPT 可以指定多个文件，例如::
 
     pyarmor obf lib/fibo.py src/util.py
@@ -82,13 +69,12 @@ pyarmor obf -j [-x] [--rft] [-O PATH] SCRIPT ...
 
     pyarmor obf src/
 
-如果需要排除包中的子目录，需要首先使用 :ref:`pyarmor env` 设置工程选项 :ref:`excludes <project-section>` ，然后在执行加密命令的时候使用选项 :option:`-j`
+如果需要排除包中的子目录，需要使用 :ref:`pyarmor env` 设置工程选项 :ref:`excludes <project-section>`
 
 例如，下面的命令不会加密 :file:`src` 下面的任何 :file:`mytest` 子目录::
 
-    pyarmor env set excludes "mytest"
-    pyarmor obj -j src/
-
+    pyarmor env push excludes "mytest"
+    pyarmor obj src/
 
 .. _pyarmor pack:
 
@@ -104,10 +90,10 @@ pyarmor pack
 pyarmor pack -h
     显示命令帮助
 
-pyarmor pack [-D] [-j] [-x] [--rft] [-O PATH] SCRIPT ...
+pyarmor pack -D [-x] [--rft] [-O PATH] SCRIPT ...
     打包加密脚本成为可执行文件，所有相关文件存放在一个目录
 
-pyarmor pack -F [-j] [-x] [--rft] [-O PATH] SCRIPT ...
+pyarmor pack -F [-x] [--rft] [-O PATH] SCRIPT ...
     打包加密脚本以及所有相关文件成为一个可执行文件
 
 .. describe:: 选项
@@ -136,16 +122,16 @@ pyarmor pack -F [-j] [-x] [--rft] [-O PATH] SCRIPT ...
 
 如果需要额外的打包选项，通过设置选项 ``pack:pyi_options`` ，例如::
 
-    pyarmor env push pack:pyi_options --name foo --icon app.icon
+    pyarmor env push pack:pyi_options -- --name foo --icon app.icon
 
 然后打包的时候指定使用工程选项::
 
-    pyarmor pack -j foo.py
+    pyarmor pack foo.py
 
 如果需要修改打包选项，可以先清空原来的值，然后重新设置::
 
     pyarmor env reset pack:pyi_options
-    pyarmor env push pack:pyi_options --name joker
+    pyarmor env push pack:pyi_options -- --name joker
 
 .. _pyarmor init:
 
@@ -161,7 +147,7 @@ pyarmor init
 pyarmor init -h
     显示命令帮助
 
-pyarmor init [-s PATH] [-x PATTERN] [-r]
+pyarmor init [-s PATH] [-x PATTERN] [-a]
     创建工程，指定工程源文件路径，并把该路径下的模块和包增加到工程
 
 pyarmor init [-e FILE] [-m FILE] [-p PATH]
@@ -233,7 +219,18 @@ pyarmor init
 
 .. option:: -r, --recursive
 
-   搜索工程目录下面的模块和包的模式，没有指定该选项，则不会搜索工程目录
+            过时选项，请使用等价选项 :option:`-a`
+
+.. option:: -a, --auto-search
+
+   设置工程使用自动搜索模式来确定工程中模块和包，自动搜索规则如下
+
+   - :option:`--src` 目录有 :file:`__init__.py` ，整个工程就是一个包
+   - 没有的话，就搜索 :option:`--src` 目录下面的所有文件
+        - Python 脚本会作为模块增加到工程
+        - 子目录会作为包增加到工程
+
+   其作用相当于把 :option:`--src` 指定目录下的所有脚本都包含到工程
 
 .. option:: -C, --clean
 
@@ -245,7 +242,7 @@ pyarmor init
 
    创建一个新的工程，增加当前路径下面的所有脚本和目录到工程中::
 
-      $ pyarmor init -r
+      $ pyarmor init -a
 
    需要把文件或者目录排除在工程之外，使用下面的方式::
 
@@ -273,19 +270,19 @@ pyarmor init
 
 1. 创建一个工程，包含当前目录下面的所有脚本和所有子目录::
 
-    $ pyarmor init -r
+    $ pyarmor init -a
 
 2. 和上例类似，但是排除目录 venv 和所有 test 开头的脚本::
 
-    $ pyarmor init -r --exclude venv --exclude "test*.py"
+    $ pyarmor init -a --exclude venv --exclude "test*.py"
 
 3. 修改当前工程的路径，需要使用选项 :option:`-C` 清除原来的工程路径::
 
-    $ pyarmor init -C --src another/src -r
+    $ pyarmor init -C --src another/src -a
 
 4. 创建一个工程，包含其他目录下面的所有脚本和目录::
 
-    $ pyarmor init -s eke/src -r
+    $ pyarmor init -s eke/src -a
 
 5. 创建包含单独一个脚本的工程::
 
@@ -337,46 +334,25 @@ Pyarmor 的配置有三个域:
 pyarmor env -h
     显示命令帮助
 
-pyarmor env [-l | -g | -p] info [NAME]
+pyarmor env info [NAME]
     显示可用选项和节，以及选项的使用用法
 
-pyarmor env [-l | -g | -p] get OPTION
+pyarmor env get OPTION
     显示选项的值
 
-pyarmor env [-l | -g | -p] set OPTION VALUE
+pyarmor env set OPTION [--] VALUE
     设置选项的值
 
-pyarmor env [-l | -g | -p] reset OPTION
+pyarmor env reset OPTION
     清除选项设置，恢复到默认值
 
-pyarmor env [-l | -g | -p] [pop | push] OPTION VALUE ...
+pyarmor env [pop | push] OPTION [--] VALUE ...
     增加或者删除列表选项中的一个或者多个值
 
-pyarmor env [-l | -g | -p]
+pyarmor env
     进入交互命令模式
 
 .. describe:: 选项
-
-.. option:: -l, --local
-
-   查看和修改本地域的选项设置::
-
-     $ pyarmor env -l
-     (local) ls
-
-.. option:: -g, --global
-
-   查看和修改全局域的选项设置::
-
-     $ pyarmor env -g
-     (global)
-
-.. option:: -p, --project
-
-   查看和修改工程的选项设置::
-
-     $ pyarmor env -p
-     (project)
 
 .. describe:: info
 
@@ -426,6 +402,10 @@ pyarmor env [-l | -g | -p]
      $ pyarmor env reset recursive
      $ pyarmor env reset rft:argument_mode
 
+   对于复杂选项值，在前面使用 :kbd:`--` 作为分隔符号，例如::
+
+     $ pyarmor env set pack:pyi_options -- --clean --icon myapp.ico
+
 .. describe:: push 和 pop
 
    push 和 pop 用于修改列表型选项，增加或者删除一个或者多个值
@@ -441,6 +421,10 @@ pyarmor env [-l | -g | -p]
    如果值中包含空格，需要使用引号，例如::
 
      $ pyarmor env push excludes "test 2" "venv 2"
+
+   如果值以 :kbd:`-` 开始，使用 :kbd:`--` 作为分隔符，例如::
+
+     $ pyarmor env push pyi_options -- --clean --icon myapp.ico
 
    删除一个值::
 
@@ -503,6 +487,10 @@ Pyarmor 目前还无法使用 Freethreading Python 运行，但是生成的加�
 :term:`ECC` 则需要分别为两种环境构建脚本，其中 :option:`--ecc-nogil` 和 :option:`--ecc-rft-nogil` 就是专门用来构建 Free-Threaded 的 :term:`ECC`
 
 .. describe:: 选项
+
+.. option:: -O PATH, --output PATH
+
+   指定加密脚本的输出路径，默认是 :file:`dist`
 
 .. option:: --mini
 
@@ -614,7 +602,7 @@ Pyarmor 目前还无法使用 Freethreading Python 运行，但是生成的加�
 
       $ pyarmor build --rft
 
-.. option:: --list
+.. option:: -L, --list
 
    查看工程中所有的文件，例如::
 

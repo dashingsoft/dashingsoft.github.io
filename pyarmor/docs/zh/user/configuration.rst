@@ -29,6 +29,7 @@
   $ pyarmor env set src "workspace/project/src"
 
 .. flat-table:: 表-3. 工程选项表
+   :name: project-section
    :widths: 10 30 60
    :header-rows: 1
 
@@ -66,9 +67,9 @@
 
        例如::
 
-         lib/mypkg1
-         ../tools/mypkg2
-         src@mypkg
+           lib/mypkg1
+           ../tools/mypkg2
+           src@mypkg
    * - excludes
      - 模式列表
      - 搜索模块和包的时候排除列表中指定的文件或者路径
@@ -79,7 +80,7 @@
 
        如果仅在某一个包中排除，使用包名称前缀模式 `pkgname:pattern`
 
-       使用 `:` 开始的模式仅用于排除工程路径下面的文件和目录
+       使用 :kbd:`:` 开始的模式仅用于排除工程路径下面的文件和目录
 
        例如，常见的排除模式::
 
@@ -88,9 +89,17 @@
          test*.py
          joker:data
          :find.py
-   * - recursive
+   * - auto_search
      - 布尔
-     - 递归搜索工程路径下的模块和包
+     - 根据工程的源路径 :file:`src` 自动搜素工程文件
+
+       如果工程 :file:`src` 下面有 :file:`__init__.py` 文件，会把 :file:`src` 作为一个包添加到工程
+
+       否则的话，搜索 :file:`src` 目录下面的所有文件
+
+       其中的 Python 脚本会作为模块增加到工程，子目录会作为包增加到工程
+
+       原来的名称 ``recursive`` 并不准确，修正为现在的名称
    * - pypaths
      - 列表
      - 指定动态导入模块时候的额外路径，支持的格式::
@@ -107,13 +116,10 @@
          class C(a.T):
              pass
    * - mix_str
-     - 数值列表
-     - 设置需要混淆字符串的长度
-
-       默认是混淆长度大于 2 小于 100 的字符串，支持下列格式
-       - 0: 禁用混淆字符串功能
+     -
+     - 默认是不混淆字符串，该选项启用字符串混淆，支持下列格式
        - N: 单个整数 N，表示混淆长度大于 n 的字符串
-       - N, M: 以逗号分隔的两个整数，表示长度介于两者之间的字符串
+       - N M: 两个整数，表示长度介于两者之间的字符串
    * - plugins
      - 列表
      - 设置工程的加密插件
@@ -135,10 +141,9 @@ pack
 
   $ pyarmor env reset pack:pyi_options
 
-设置选项的值，例如::
+设置复杂选项的值，使用 :kbd:`--` 分隔属性名称和值，例如::
 
-  $ pyarmor push reset pack:pyi_options --name foo --icon app.icon
-
+  $ pyarmor push reset pack:pyi_options -- --clean --icon app.icon
 
 - pyi_options
 
@@ -193,7 +198,7 @@ rft
    * - export_mode
      - 布尔
      - 0
-     - 是否输出模块属性 `__all__` 中列出的名称
+     - 是否输出模块属性 ``__all__`` 中列出的名称
 
        输出的名称在重构过程中不会被重命名
 
@@ -222,14 +227,30 @@ rft
 
           modname::func
           modname::cls.method
-   * - rename_module_mode
+   * - rename_module_name
      - 布尔
      - 0
-     - 是否重命名函数名称
+     - 是否重命名模块的文件名称
+
+       重命名模块文件名称是指把 :file:`fibo.py` 重命名一个随机文件名称 :file:`aaxx889.py`
+
+       工程文件中的脚本不会被重命名，因为这些要被执行的文件没有必要重命名
+
+       只有工程中的模块和包会被重命名
    * - untouched_module_names
      - 列表
      -
-     - 排除模块名称自身不能进行重命名的模块
+     - 当 rename_module_name 生效的时候，模块文件名称不需要重命名的列表
+
+       这里列出的是模块名称，支持 fnmatchcase 通配符
+
+       如果是包名称的话，只支持排除顶层的包，不支持单独排除一个子包
+
+       例如::
+           moda
+           mod*test
+           pkga
+           pkg?s
    * - attr_rules
      - 模式列表
      -

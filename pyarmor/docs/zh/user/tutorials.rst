@@ -9,6 +9,8 @@
    :local:
    :backlinks: top
 
+.. highlight:: bash
+
 快速开始
 ========
 
@@ -62,7 +64,7 @@ __ https://pypi.org/project/pyarmor.cli/
 ------------
 
 发布加密脚本到其他设备，需要拷贝加密脚本 :file:`dist/foo.py` 到目标设
-备，并在目标设备安装运行包 ::term:`pyarmor.mini`::
+备，并在目标设备安装运行包 :term:`pyarmor.mini`::
   # 构建设备: 生成发布包
   tar czf dist.tar.gz dist/foo.py
 
@@ -160,20 +162,35 @@ __ https://pypi.org/project/pyarmor.cli/
 
   pyarmor env reset mix_str
 
-组合加密设置脚本有效期
-----------------------
+组合加密
+--------
 
-Pyarmor 9 的脚本可以和 Pyarmor 8 组合使用来设置脚本有效期
+Pyarmor 9 的脚本可以继续使用 Pyarmor 8 的功能进行加密
+
+第一步先生成加密脚本 :file:`temp/foo.py`::
+
+  pyarmor obf -O temp foo.py
+
+然后继续使用 Pyarmor 8 命令加密::
+
+  pyarmor gen -O dist5 temp/foo.py
+
+最终生成的脚本是 :file:`steps/foo.py` 是组合加密型脚本
+
+设置脚本有效期
+--------------
+
+设置脚本有效期也是使用组合加密方式实现
 
 第一步先生成加密脚本 :file:`temp/foo.py`::
 
   pyarmor obf foo.py -O temp
 
-然后继续使用 Pyarmor 8 命令加密::
+然后使用 Pyarmor 8 加密命令设置有效期到 ``2026-12-31``::
 
   pyarmor gen --expired 2026-12-31 -O dist5 temp/foo.py
 
-最终生成的脚本是 :file:`dist5/foo.py` ，其有效期到 2026年12月31日
+最终生成的脚本 :file:`dist5/foo.py` ，其有效期到 2026年12月31日
 
 绑定脚本到设备
 --------------
@@ -461,7 +478,7 @@ __ https://pyarmor.readthedocs.io/zh/latest/tutorial/getting-started.html#id10
 
 默认情况下，重命名后的名称是依次递增的数值，例如 ``pyarmor__1``, ``pyarmor__2`` 等
 
-如果需要使用随机名称，使用选项 :option:`randname`::
+如果需要使用随机名称，使用选项 :option:`--randname`::
 
   pyarmor build --randname 1
   pyarmor build --rft -O dist3
@@ -510,6 +527,13 @@ __ https://pyarmor.readthedocs.io/zh/latest/tutorial/getting-started.html#id10
 ==========
  高级教程
 ==========
+
+这部分内容适用于高级开发用户，部分功能需要 C 编译器的配置和支持
+
+.. contents::
+   :depth: 2
+   :local:
+   :backlinks: top
 
 不可逆加密脚本 :term:`ECC`
 ==========================
@@ -694,10 +718,12 @@ Pyarmor 虽然还不能使用 Free-threading Python 运行，但是生成的加�
     pyarmor env set mix_str 1
 
 加密命令推荐使用::
+
     pyarmor obf --rft -xxx foo.py
     pyarmor build --ecc-rft
 
 其次使用::
+
     pyarmor obf --rft -xx foo.py
     pyarmor build --vmc-rft
 
@@ -711,14 +737,17 @@ Pyarmor 虽然还不能使用 Free-threading Python 运行，但是生成的加�
     pyarmor env set mix_str 8 100
 
 加密命令推荐使用::
+
     pyarmor obf --rft -x foo.py
     pyarmor build --mini-rft
 
 其次使用::
+
     pyarmor obf --rft -xxx foo.py
     pyarmor build --ecc-rft
 
 最后使用::
+
     pyarmor obf --rft -xx foo.py
     pyarmor build --vmc-rft
 
@@ -729,7 +758,7 @@ Pyarmor 是混淆脚本的工具，并不具备反调试和防止内存拷贝等
 
 Pyarmor 使用不可逆加密来保证脚本不会被恢复
 
-使用 :term:`RFT` 和 :term:`ECC` 的组合加密脚本，即便用户修改 CPython 的源代码，自己编译 Python 解释器去执行加密脚本，也不可能得到得到原来的脚本
+使用 :term:`RFT` 和 :term:`ECC` 的组合加密脚本，即便用户修改 CPython 的源代码，自己编译 Python 解释器去执行加密脚本，也不可能得到原来的脚本
 
 但是 Pyarmor 本身不提供运行时刻的内存保护，以及反调试的功能，运行时刻的数据无法进行直接的保护
 

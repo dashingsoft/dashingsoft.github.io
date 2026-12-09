@@ -221,8 +221,6 @@ Pyarmor 发布在 PyPI 上面，使用下面的命令直接安装::
 生成虚拟型脚本（VMC）
 =====================
 
-.. versionadded:: 9.2.2
-
 生成虚拟型加密脚本也需要首先安装包 :term:`pyarmor.mini`::
 
   $ pip install pyarmor.mini
@@ -258,8 +256,6 @@ Pyarmor 发布在 PyPI 上面，使用下面的命令直接安装::
 
 生成嵌入型脚本（ECC）
 =====================
-
-.. version-added:: 9.2.2
 
 生成嵌入型脚本需要配置 C 编译器，其配置方法和 BCC 模式完全一样
 

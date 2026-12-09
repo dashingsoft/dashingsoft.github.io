@@ -7,9 +7,7 @@
 :邮箱: pyarmor@163.com
 :作者: 赵俊德
 
-.. note::
-
-   本文档是 Pyarmor 9 相关的新功能的使用文档，关于 Pyarmor 8 的功能，请参阅 `Pyarmor 8 用户文档`__
+.. seealso:: 关于 Pyarmor 8 相关功能的使用说明，请参阅 `Pyarmor 8 用户文档`__
 
 __ https://pyarmor.readthedocs.io/zh/latest/
 
