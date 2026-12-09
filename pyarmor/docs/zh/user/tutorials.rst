@@ -122,6 +122,23 @@ __ https://pypi.org/project/pyarmor.cli/
 
   pyarmor obf -x -O dist4 foo.py
 
+字符串混淆
+----------
+
+默认不混淆任何字符串，选项 ``mix_str`` 可以用来设置混淆字符串
+
+混淆长度大于 10 的所有字符串::
+
+  pyarmor env set mix_str 10
+
+混淆长度范围之内在 10 和 200 之间的字符串::
+
+  pyarmor env set mix_str 10 200
+
+重新禁用混淆字符串::
+
+  pyarmor env reset mix_str
+
 组合加密设置脚本有效期
 ----------------------
 
@@ -221,7 +238,18 @@ __ https://pyarmor.readthedocs.io/zh/latest/tutorial/getting-started.html#id10
 发布工程脚本
 ------------
 
-增加依赖 `pyarmor.mini` ，版本号在加密脚本头部
+在 pyproject.toml
+
+[project]
+dependencies = [ "pyarmor.mini ~= 4.0" ]
+
+或者在 setup.py
+
+install_requires=[
+        'pyarmor.mini~=4.0'
+    ],
+
+然后就可以使用原来的项目文件进行发布
 
 打包工程脚本
 ------------
@@ -453,19 +481,6 @@ __ https://pyarmor.readthedocs.io/zh/latest/tutorial/getting-started.html#id10
  高级教程
 ==========
 
-字符串混淆
-==========
-
-默认不混淆任何字符串，可以设置选项 ``mix_str`` ，混淆指定长度范围之内的字符串::
-
-  pyarmor env set mix_str 10 200
-
-上面的选项会混淆长度在 10 到 200 之间的任意字符串常量
-
-重新禁用混淆字符串::
-
-  pyarmor env reset mix_str
-
 不可逆加密脚本 :term:`ECC`
 ==========================
 
@@ -490,9 +505,9 @@ __ https://pyarmor.readthedocs.io/zh/latest/tutorial/getting-started.html#id10
 
 如果构建环境能够编译扩展模块，Pyarmor 支持直接把加密脚本转换成为扩展模块
 
-这需要使用内置插件 `BuildextPlugin` ，并设置构建环境::
+这需要使用内置插件 `ExtensionPlugin` ，并设置构建环境::
 
-  pyarmor env push plugins BuildextPlugin
+  pyarmor env push plugins ExtensionPlugin
 
 然后安装原来的方式加密脚本::
 
@@ -504,7 +519,7 @@ __ https://pyarmor.readthedocs.io/zh/latest/tutorial/getting-started.html#id10
 
 删除该功能::
 
-  pyarmor env pop plugins BuildextPlugin
+  pyarmor env pop plugins ExtensionPlugin
 
 高级重构功能
 ============
@@ -630,34 +645,6 @@ __ https://pyarmor.readthedocs.io/zh/latest/tutorial/getting-started.html#id10
 
 如果不可以的话，就需要参考上面的章节人工添加重构规则
 
-安全性优先的加密策略
-====================
-
-推荐使用::
-    pyarmor obf --rft -xxx foo.py
-    pyarmor build --ecc-rft
-
-其次使用::
-    pyarmor obf --rft -xx foo.py
-    pyarmor build --vmc-rft
-
-对安全性有要求一般不建议单独使用 :term:`MINI` 脚本
-
-性能优先的加密策略
-==================
-
-推荐使用::
-    pyarmor obf --rft -x foo.py
-    pyarmor build --mini-rft
-
-其次使用::
-    pyarmor obf --rft -xxx foo.py
-    pyarmor build --ecc-rft
-
-最后使用::
-    pyarmor obf --rft -xx foo.py
-    pyarmor build --vmc-rft
-
 Freethreading Python 支持
 =========================
 
@@ -672,3 +659,61 @@ Pyarmor 虽然还不能使用 Free-threading Python 运行，但是生成的加�
   pyarmor build --ecc-nogil -O dist-nogil
 
 直接使用 :option:`--ecc` 使用的脚本无法被 Free-threading Python 运行
+
+安全性优先的加密策略
+====================
+
+混淆长度大于 1 的字符串::
+
+    pyarmor env set mix_str 1
+
+加密命令推荐使用::
+    pyarmor obf --rft -xxx foo.py
+    pyarmor build --ecc-rft
+
+其次使用::
+    pyarmor obf --rft -xx foo.py
+    pyarmor build --vmc-rft
+
+对安全性有要求一般不建议单独使用 :term:`MINI` 脚本
+
+性能优先的加密策略
+==================
+
+过滤需要混淆的字符串，减少不必要的长字符串混淆::
+
+    pyarmor env set mix_str 8 100
+
+加密命令推荐使用::
+    pyarmor obf --rft -x foo.py
+    pyarmor build --mini-rft
+
+其次使用::
+    pyarmor obf --rft -xxx foo.py
+    pyarmor build --ecc-rft
+
+最后使用::
+    pyarmor obf --rft -xx foo.py
+    pyarmor build --vmc-rft
+
+关于反调试
+==========
+
+Pyarmor 是混淆脚本的工具，并不具备反调试和防止内存拷贝等功能
+
+目前 Pyarmor 支持的方式是把加密脚本转换成为扩展模块对应的 C 源代码
+
+使用 pyarmor.cli.buildext 可以生成加密脚本对应的扩展模块 C 代码::
+
+  python -m pyarmor.cli.buildext dist/foo.py
+
+  python -m pyarmor.cli.buildext -R dist/
+
+用户可以结合任何保护 C 的第三方工具来实现凡调试相关的功能
+
+============
+ 定制和扩展
+============
+
+pyarmor env push plugins BootPlugin
+pyarmor env push plugins MiniPlugin
