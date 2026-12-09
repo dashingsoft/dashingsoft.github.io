@@ -453,6 +453,19 @@ __ https://pyarmor.readthedocs.io/zh/latest/tutorial/getting-started.html#id10
  高级教程
 ==========
 
+字符串混淆
+==========
+
+默认不混淆任何字符串，可以设置选项 ``mix_str`` ，混淆指定长度范围之内的字符串::
+
+  pyarmor env set mix_str 10 200
+
+上面的选项会混淆长度在 10 到 200 之间的任意字符串常量
+
+重新禁用混淆字符串::
+
+  pyarmor env reset mix_str
+
 不可逆加密脚本 :term:`ECC`
 ==========================
 
@@ -470,16 +483,28 @@ __ https://pyarmor.readthedocs.io/zh/latest/tutorial/getting-started.html#id10
 
 :term:`ECC` 脚本安全性更高，运行性能也快于默认脚本类型 :term:`VMC`
 
-但是构建时间较长，因为需要是用 GCC 或者 CLANG 编译 C 文件代码，这特别消耗时间
+但是构建时间较长，因为需要使用编译 C 文件代码，这特别消耗时间
 
 转换加密脚本为扩展模块
 ======================
 
-安全性优先的加密策略
-====================
+如果构建环境能够编译扩展模块，Pyarmor 支持直接把加密脚本转换成为扩展模块
 
-性能优先的加密策略
-==================
+这需要使用内置插件 `BuildextPlugin` ，并设置构建环境::
+
+  pyarmor env push plugins BuildextPlugin
+
+然后安装原来的方式加密脚本::
+
+  pyarmor obf foo.py
+
+  ls dist/foo.so
+
+该插件会在加密完成之后把加密脚本自动转换成为扩展模块
+
+删除该功能::
+
+  pyarmor env pop plugins BuildextPlugin
 
 高级重构功能
 ============
@@ -605,6 +630,34 @@ __ https://pyarmor.readthedocs.io/zh/latest/tutorial/getting-started.html#id10
 
 如果不可以的话，就需要参考上面的章节人工添加重构规则
 
+安全性优先的加密策略
+====================
+
+推荐使用::
+    pyarmor obf --rft -xxx foo.py
+    pyarmor build --ecc-rft
+
+其次使用::
+    pyarmor obf --rft -xx foo.py
+    pyarmor build --vmc-rft
+
+对安全性有要求一般不建议单独使用 :term:`MINI` 脚本
+
+性能优先的加密策略
+==================
+
+推荐使用::
+    pyarmor obf --rft -x foo.py
+    pyarmor build --mini-rft
+
+其次使用::
+    pyarmor obf --rft -xxx foo.py
+    pyarmor build --ecc-rft
+
+最后使用::
+    pyarmor obf --rft -xx foo.py
+    pyarmor build --vmc-rft
+
 Freethreading Python 支持
 =========================
 
@@ -619,12 +672,3 @@ Pyarmor 虽然还不能使用 Free-threading Python 运行，但是生成的加�
   pyarmor build --ecc-nogil -O dist-nogil
 
 直接使用 :option:`--ecc` 使用的脚本无法被 Free-threading Python 运行
-
-定制和扩展
-==========
-
-修改 mix_str 设置
-
-自引导插件 (BootstrapPlugin)
-
-加密插件示例
