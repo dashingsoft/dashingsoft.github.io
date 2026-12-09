@@ -148,19 +148,21 @@ __ https://pypi.org/project/pyarmor.cli/
 字符串混淆
 ----------
 
-默认不混淆任何字符串，选项 ``mix_str`` 可以用来设置混淆字符串
+默认混淆长度在 6-200 之间的字符串
 
-混淆长度大于 10 的所有字符串::
+选项 ``mix_str`` 可以用来设置混淆字符串的长度范围
 
-  pyarmor env set mix_str 10
+不混淆任何字符串::
 
-混淆长度范围之内在 6 和 200 之间的字符串::
+  pyarmor env set mix_str 0
 
-  pyarmor env set mix_str 6 200
+混淆长度大于 2 的所有字符串::
 
-重新禁用混淆字符串::
+  pyarmor env set mix_str 2
 
-  pyarmor env reset mix_str
+混淆长度范围在 2 和 300 之间的字符串::
+
+  pyarmor env set mix_str 2 300
 
 组合加密
 --------
@@ -713,10 +715,6 @@ Pyarmor 虽然还不能使用 Free-threading Python 运行，但是生成的加�
 安全性优先的加密策略
 ====================
 
-混淆长度大于 1 的字符串::
-
-    pyarmor env set mix_str 1
-
 加密命令推荐使用::
 
     pyarmor obf --rft -xxx foo.py
@@ -731,10 +729,6 @@ Pyarmor 虽然还不能使用 Free-threading Python 运行，但是生成的加�
 
 性能优先的加密策略
 ==================
-
-过滤需要混淆的字符串，减少不必要的长字符串混淆::
-
-    pyarmor env set mix_str 8 100
 
 加密命令推荐使用::
 
