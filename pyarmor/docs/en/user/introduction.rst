@@ -9,10 +9,10 @@ In order to improve performance of obfuscated scripts, Pyarmor 9 introduces 4 ne
 - :term:`ECC Script`
 - :term:`RFT Script`
 
-Compared with previous Pyarmor 8 obfuscated scripts, they
+Compared with previous Pyarmor 8 obfuscated scripts, Pyarmor 9
 
-- Use a simplified extension :term:`pyarmor_mini`
-- Supports Free-threading for Python 3.13+
+- uses a simplified extension :term:`pyarmor_mini`
+- supports Free-threading for Python 3.13+
 
 .. seealso:: `Pyarmor 8 User Documentation`__
 
@@ -26,7 +26,7 @@ Obufscated scripts
    MINI Script
      The main purpose is to improve performance, and the obfuscated scripts is designed to provide web services
 
-     MINI Script need refactor to prevent scripts from be reversed. If no refactor, the security level is almost same as .pyc file
+     The security level is a little higher than .pyc file
 
      It need import extension :term:`pyarmor_mini`
 
@@ -55,28 +55,27 @@ Obufscated scripts
 
      It need Python extension :term:`pyarmor_mini` to run
 
-
 Project
 =======
 
 .. glossary::
 
    Project
-       工程是需要加密的脚本和加密选项的集合
+       Project is a set of files and options
 
-       工程包含脚本，模块和包，以及加密脚本的各种选项
+       It includes entry scripts, modules, package, and various options how to obfuscate the scripts
 
 Pyarmor 9 uses :term:`Project` to manage all the scripts to handle the complex relations between modules and packages, so that the scripts could be reformed correctly.
 
 Subcommands
 ===========
 
-直接加密脚本的命令，适用于初级用户，只提供简单选项
+Easy use with simple options for beginner:
 
 - :ref:`pyarmor obf`
 - :ref:`pyarmor pack`
 
-使用工程管理和加密脚本的命令，支持 Pyarmor 提供的全部功能
+Works with project, full features commands:
 
 - :ref:`pyarmor init`
 - :ref:`pyarmor env`
