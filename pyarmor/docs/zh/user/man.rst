@@ -651,6 +651,10 @@ Linux 一般使用 :kbd:`Tab` 进行补齐，具体设置和系统相关，有�
 
   (project) info
 
+输入 :kbd:`set` :kbd:`Space` :kbd:`Tab`, 显示可用选项，继续输入 :kbd:`p` :kbd:`a` :kbd:`Tab` ，可以补齐选项 ``package``::
+
+  (project) set packages mypkg
+
 总之，任何时候都可以使用补全键 :kbd:`Tab` 辅助输入
 
 .. flat-table:: 表-2. 交互命令表

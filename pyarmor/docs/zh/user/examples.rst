@@ -9,7 +9,7 @@
 
 .. highlight:: console
 
-在本教程中，均以下面的目录结构为例来进行说明::
+下面的示例均以下面的目录结构为例来进行说明::
 
   project/src/
       ├── foo.py
@@ -21,7 +21,7 @@
           ├── decoder.py
           └── scanner.py
 
-如果没有特别说明，本教程中默认的目录都是::
+如果没有特别说明，默认的目录都是::
 
   $ cd project/src/
 

@@ -130,7 +130,7 @@
 pack
 ----
 
-显示节 rft 中所有选项和选项的设置::
+显示节 pack 中所有选项和选项的设置::
 
   $ pyarmor env info pack
 
@@ -149,6 +149,8 @@ pack
 - pyi_options
 
   类型为列表，用来设置额外的 PyInstaller 选项
+
+  主要用于 :ref:`pyarmor pack` 和 :option:`pyarmor build --pack`
 
 .. _rft-section:
 

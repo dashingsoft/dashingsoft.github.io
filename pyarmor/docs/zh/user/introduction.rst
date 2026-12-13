@@ -28,6 +28,8 @@ __ https://pyarmor.readthedocs.io/zh/latest/
 
       以提高执行性能为主要目的，设计目的是用于加密提供 Web 服务的脚本
 
+      其安全性略高于 .pyc 文件
+
       需要扩展模块 :term:`pyarmor_mini` 才能正常运行
 
   RFT : 加密脚本

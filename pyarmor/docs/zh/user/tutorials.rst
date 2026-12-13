@@ -103,7 +103,7 @@ __ https://pypi.org/project/pyarmor.cli/
 打包加密脚本
 ------------
 
-需要发布加密脚本到没有安装 Python 的设备，在构建设备先安装 PyInstaller::
+需要发布加密脚本到没有安装 Python 的设备，在构建设备先安装 `PyInstaller`_::
 
   pip install PyInstaller
 
@@ -132,9 +132,9 @@ __ https://pypi.org/project/pyarmor.cli/
 
 然后把这个可执行文件拷贝到目标设备运行即可
 
-使用命令 :ref:`pyarmor env` 可以为 PyInstaller 设置选项 ``--clean --name foo`` ，例如::
+使用命令 :ref:`pyarmor env` 可以为 `PyInstaller`_ 设置选项 ``--clean --icon app.icon`` ，例如::
 
-  pyarmor env push pack:pyi_options -- --clean --name foo
+  pyarmor env push pack:pyi_options -- --clean --icon app.icon
 
 生成速度更快的脚本
 ------------------
@@ -164,6 +164,10 @@ __ https://pypi.org/project/pyarmor.cli/
 
   pyarmor env set mix_str 2 300
 
+恢复默认设置::
+
+  pyarmor env reset mix_str
+
 组合加密
 --------
 
@@ -177,7 +181,7 @@ Pyarmor 9 的脚本可以继续使用 Pyarmor 8 的功能进行加密
 
   pyarmor gen -O dist5 temp/foo.py
 
-最终生成的脚本是 :file:`steps/foo.py` 是组合加密型脚本
+最终生成的脚本是 :file:`dist5/foo.py` 是组合加密型脚本
 
 设置脚本有效期
 --------------
@@ -204,10 +208,10 @@ __ https://pyarmor.readthedocs.io/zh/latest/tutorial/getting-started.html#id10
 使用工程管理脚本
 ================
 
+.. program:: pyarmor init
+
 快速创建工程
 ------------
-
-.. program:: pyarmor init
 
 使用 :ref:`pyarmor init` 在当前目录创建工程，同时设置工程的主脚本，模块和包::
 
@@ -262,10 +266,10 @@ __ https://pyarmor.readthedocs.io/zh/latest/tutorial/getting-started.html#id10
 
   pyarmor env set auto_search 0
 
+.. program:: pyarmor build
+
 加密工程脚本
 ------------
-
-.. program:: pyarmor build
 
 生成默认 :term:`VMC` 加密脚本，直接在工程目录下面执行::
 
@@ -338,6 +342,10 @@ __ https://pyarmor.readthedocs.io/zh/latest/tutorial/getting-started.html#id10
 
   pyarmor env push packages joker
 
+从工程中移除一个包::
+
+  pyarmor env pop packages joker
+
 清除工程设置，慎用::
 
   pyarmor init -C
@@ -362,7 +370,7 @@ __ https://pyarmor.readthedocs.io/zh/latest/tutorial/getting-started.html#id10
 
   (project) set packages mypkg
 
-这里可以方便设置和修改工程属性
+任何时候都可以尝试使用补齐键 :kbd:`Tab` 获得输入帮助
 
 重构脚本
 ========
@@ -376,9 +384,7 @@ __ https://pyarmor.readthedocs.io/zh/latest/tutorial/getting-started.html#id10
 重构简单脚本
 ------------
 
-.. program:: pyarmor obf
-
-使用选项 :option:`--rft` 可以生成重构脚本::
+使用 :option:`pyarmor obf --rft` 可以生成重构脚本::
 
   pyarmor obf --rft -O rdist foo.py
 
@@ -394,8 +400,6 @@ __ https://pyarmor.readthedocs.io/zh/latest/tutorial/getting-started.html#id10
 
 使用工程重构脚本
 ----------------
-
-.. program:: pyarmor build
 
 创建一个包含复杂脚本 :file:`queens.py` 的新工程::
 
@@ -540,6 +544,8 @@ __ https://pyarmor.readthedocs.io/zh/latest/tutorial/getting-started.html#id10
 不可逆加密脚本 :term:`ECC`
 ==========================
 
+首先配置 C 编译器，其配置方法和 `BCC 模式`__ 完全一样
+
 使用下面的命令生成目前安全性最高的 :term:`ECC` 脚本::
 
   pyarmor obf -xxx foo.py
@@ -552,24 +558,30 @@ __ https://pyarmor.readthedocs.io/zh/latest/tutorial/getting-started.html#id10
 
 但是构建时间较长，因为需要使用编译 C 文件代码，这特别消耗时间
 
+__ https://pyarmor.readthedocs.io/zh/latest/topic/bccmode.html
+
 转换加密脚本为扩展模块
 ======================
 
-如果构建环境能够编译扩展模块，Pyarmor 支持直接把加密脚本转换成为扩展模块
-
-这需要使用内置插件 `ExtensionPlugin` ，并设置构建环境::
+首先启用内置插件 `ExtensionPlugin`::
 
   pyarmor env push plugins ExtensionPlugin
 
-然后安装原来的方式加密脚本::
+该插件能够转换加密脚本为扩展模块
+
+同时需要构建环境能够编译扩展模块，例如::
+
+  gcc -shared -o foo.so $(python3-config --cflags) foo.c $(python3-config --ldflags)
+
+然后重新加密脚本::
 
   pyarmor obf foo.py
 
   ls dist/foo.so
 
-该插件会在加密完成之后把加密脚本自动转换成为扩展模块
+转换插件会在加密完成之后自动被调用
 
-删除该功能::
+禁用该功能::
 
   pyarmor env pop plugins ExtensionPlugin
 
@@ -679,15 +691,17 @@ __ https://pyarmor.readthedocs.io/zh/latest/tutorial/getting-started.html#id10
   cd myrft
   pyarmor init -e ../main.py -m ../*.py -p ../pkg1
 
-首先对工程进行重构，生成无法处理的属性数据::
+首先对工程进行重构，生成无法处理的属性数据，存放在工程的工作目录中::
 
   pyarmor build --rft
 
-然后应用高级自动重构，读取重构过程中生成的无法识别的数据，自动生成重构规则::
+然后应用高级自动重构::
 
   pyarmor build --autofix 3
 
-再次重构工程，应用自动生成的重构规则::
+这个命令会读取上次重构过程时候生成的有问题的属性数据，并根据这些数据生成新的重构规则
+
+再次重构工程，应用这些新生成的重构规则::
 
   pyarmor build --rft
 
@@ -756,7 +770,7 @@ Pyarmor 使用不可逆加密来保证脚本不会被恢复
 
 但是 Pyarmor 本身不提供运行时刻的内存保护，以及反调试的功能，运行时刻的数据无法进行直接的保护
 
-如果你发布的是 PyInstaller 打包的可执行文件，也就是说，Python 的解释器是你自己提供的（PyInstaller 会生成一个内置的解释器），那么，可以使用很多保护可执行文件和动态库的工具进行保护
+如果你发布的是 `PyInstaller`_ 打包的可执行文件，也就是说，Python 的解释器是你自己提供的（PyInstaller 会生成一个内置的解释器），那么，可以使用很多保护可执行文件和动态库的工具进行保护
 
 如果你发布的是一个包，也就是说，Python 解释器是外部的，这从原理上来说，是很难实现反调试功能的
 
@@ -771,3 +785,6 @@ Pyarmor 使用不可逆加密来保证脚本不会被恢复
 查看所有的用法::
 
   python -m pyarmor.cli.buildext -h
+
+
+.. _PyInstaller: https://pyinstaller.org/en/stable/usage.html
