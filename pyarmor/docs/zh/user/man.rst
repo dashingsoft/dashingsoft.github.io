@@ -18,7 +18,7 @@ pyarmor obf
 
 .. program:: pyarmor obf
 
-使用默认选项生成加密脚本，在命令行列出需要加密的脚本
+生成加密脚本，在命令行列出需要加密的脚本
 
 .. describe:: 语法
 
@@ -55,13 +55,13 @@ pyarmor obf [-x] [--rft] [-O PATH] SCRIPT ...
 
    该选项可以和 :option:`-x` 组和使用，先重构，然后在加密重构后的脚本::
 
-       pyarmor -O rdist -xx foo.py
+       pyarmor -O rdist --rft -xx foo.py
 
 .. option:: -O PATH, --output PATH
 
    指定加密脚本的输出路径，默认是 :file:`dist`
 
-参数 SCRIPT 可以指定多个文件，例如::
+参数 ``SCRIPT`` 可以指定多个文件，例如::
 
     pyarmor obf lib/fibo.py src/util.py
 
@@ -83,7 +83,7 @@ pyarmor pack
 
 .. program:: pyarmor pack
 
-使用默认选项加密并打包脚本，相当于组合了 :ref:`pyarmor obf` 和打包功能
+加密并打包脚本，相当于组合了 :ref:`pyarmor obf` 和打包功能
 
 .. describe:: 语法
 
@@ -118,20 +118,25 @@ pyarmor pack -F [-x] [--rft] [-O PATH] SCRIPT ...
 
 .. describe:: 说明
 
-这里的打包功能 :option:`-F` 和 :option:`-D` ，其内部实现是组合 :ref:`pyarmor obf` 和 `PyInstaller`_ 的功能
+这里的脚本应该是没有加密的脚本，而不是已经加密的脚本
+
+这里的打包功能其内部实现是组合 :ref:`pyarmor obf` 和 `PyInstaller`_ 的功能
 
 如果需要额外的打包选项，通过设置选项 ``pack:pyi_options`` ，例如::
 
     pyarmor env push pack:pyi_options -- --name foo --icon app.icon
 
-然后打包的时候指定使用工程选项::
+然后重新打包::
 
     pyarmor pack foo.py
 
-如果需要修改打包选项，可以先清空原来的值，然后重新设置::
+增加新的选项::
+
+    pyarmor env push pack:pyi_options -- --hidden-import pa --hidden-import pb
+
+清空选项值::
 
     pyarmor env reset pack:pyi_options
-    pyarmor env push pack:pyi_options -- --name joker
 
 .. _pyarmor init:
 
@@ -351,8 +356,6 @@ pyarmor env [pop | push] OPTION [--] VALUE ...
 
 pyarmor env
     进入交互命令模式
-
-.. describe:: 选项
 
 .. describe:: info
 
@@ -614,11 +617,11 @@ Pyarmor 目前还无法使用 Freethreading Python 运行，但是生成的加�
 
    组合加密和打包功能，首先加密工程文件，然后打包成为可执行文件
 
-   例如，加密工程成为 :term:`ECC` 脚本，然后生成可执行文件::
+   例如，加密工程成为 :term:`VMC` 脚本，然后生成可执行文件::
 
-        pyarmor build --pack onefile --ecc
+        pyarmor build --pack onefile --vmc
 
-   请参考命令 :ref:`pyarmor pack`
+   .. seealso:: :ref:`pyarmor pack`
 
 .. _Pyarmor Shell:
 
@@ -631,33 +634,24 @@ Pyarmor Shell 是交互输入命令的模式
 
 Linux 一般使用 :kbd:`Tab` 进行补齐，具体设置和系统相关，有的平台和 Python 版本可能不支持
 
-使用选项 ``-i`` 可以进入交互模式。例如::
-
-  $ pyarmor -i
-  (global)
-
-输入 :kbd:`?` 然后在键入 :kbd:`Enter` ，显示所有可用的交互命令::
-
-  (global) ?
-  cd exit get help info ls pop push reset set use
-  (global)
-
-默认进入的全局域，如果需要修改工程设置，首先切换到工程域
-
-依次输入 :kbd:`use` :kbd:`Space` :kbd:`Tab`, 可以显示所有域名，继续输入 :kbd:`p` :kbd:`Tab` 即可补全输入为 ``project``
-
-例如::
-
-  (global) use TAB
-  (global) use project
-
-  (project) info
-
 使用 :ref:`pyarmor env` 不带参数，可以直接进入工程域::
 
   $ pyarmor env
 
   (project)
+
+输入 :kbd:`?` 然后在键入 :kbd:`Enter` ，显示所有可用的交互命令::
+
+  (project) ?
+  cd exit get help info ls pop push reset set use
+
+  (project)
+
+输入 :kbd:`i` :kbd:`Tab` ， 自动完成命令 ``info`` ，然后输入 :kdb:`Enter` 显示工程信息::
+
+  (project) info
+
+总之，任何时候都可以使用补全键 :kbd:`Tab` 辅助输入
 
 .. flat-table:: 表-2. 交互命令表
    :widths: 20 40 40
