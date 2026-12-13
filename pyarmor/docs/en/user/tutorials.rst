@@ -305,21 +305,19 @@ Then pack the obfuscated project as normal Python packages.
 Packing project to one bundle
 -----------------------------
 
-使用选项 :option:`--pack` 可以打包工程的主脚本 :file:`main.py`::
+Using :option:`--pack` to pack project entry script :file:`main.py`::
 
   pyarmor build --pack onedir -O dist4
 
-该命令加密整个工程的所有脚本为 :term:`VMC` 加密脚本，然后打包加密脚本到目录 :file:`dist4` ，同时生成可执行文件 :command:`dist4/main`
+It first obfuscates all project files to  :term:`VMC Script`, then pack them to folder :file:`dist4`, generate executable :command:`dist4/main` at the same time
 
-可以直接把整个输出目录拷贝到任何设备，执行其中的命令 :command:`main`
+Copy whole folder :file:`dist4` to target device, and run executable :command:`main`
 
-也可以打包成为单个可执行文件::
+Packing to one executable with other obfuscation options by this way::
 
   pyarmor build --pack onedir -O dist5 --mini
 
-这个命令加密工程文件为 :term:`MINI` 脚本，并打包生成一个可执行文件 :file:`dist5/main`
-
-直接拷贝这个可执行文件到任何设备执行
+If obfuscate project files to :term:`MINI Script`, then pack to one executable :file:`dist5/main`
 
 Updating project settings
 -------------------------
@@ -721,7 +719,7 @@ Supporting freethreading Python
 
 All Pyarmor 9 scripts could be run by free-threading Python
 
-Though Pyarmor couldn't be run by freethreading Python, but the runtime package :term:`pyarmor.bmini` supports freethreading Python.
+Though Pyarmor couldn't be run by freethreading Python, but the runtime package :term:`pyarmor.mini` supports freethreading Python.
 
 Just install free-threaded extension `pyarmor_mini` in target device to run any Pyarmor 9 scripts::
 
@@ -734,7 +732,7 @@ There is an extra work for :term:`ECC Script`. It need use :option:`--ecc-nogil`
 :option:`--ecc` only works for non-freethreading Python.
 
 Security first obfuscation policy
-===================================
+=================================
 
 The recommended commands::
 
@@ -749,7 +747,7 @@ Secondly::
 For security first it's not recommended to use :term:`MINI Script` alone
 
 Performance first obfuscation policy
-===================================
+====================================
 
 The recommended commands::
 

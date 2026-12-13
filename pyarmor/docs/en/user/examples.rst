@@ -255,7 +255,7 @@ When publishing :term:`ECC Script`, it also need install package :term:`pyarmor.
 
   $ pyarmor build --ecc-nogil
 
-Because pyarmor still doesn't work with freethreading Python, but the runtime package :term:`pyarmor.bmini` supports freethreading feature, so the final ecc script could work with freethreading Python, .
+Because pyarmor still doesn't work with freethreading Python, but the runtime package :term:`pyarmor.mini` supports freethreading feature, so the final ecc script could work with freethreading Python, .
 
 Refactor Package
 ================
